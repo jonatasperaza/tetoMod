@@ -23,7 +23,21 @@ KEEP = {
     "Art/UI/Ending/Thumbnail/T_ENDING_030": "chama, sem a Fam",
     "Art/UI/Ending/Thumbnail/T_ENDING_040": "escada, sem a Fam",
     "Art/UI/Ending/Thumbnail/T_ENDING_050": "carta, sem a Fam",
-    "Movie/Logo/T_PRERENDER_OP": "abertura animada com música e créditos (fora do escopo)",
+    "Movie/Logo/T_PRERENDER_OP": "abertura animada com música e créditos (fora do escopo)",    "EventScript/Event/EVENT_000/T_EVENT_000_040": "porta, sem a Fam",
+    "EventScript/Event/EVENT_000/T_EVENT_000_050": "fechaduras, sem a Fam",
+    "EventScript/Event/EVENT_000/T_EVENT_000_060_Wave": "onda de mãos escuras, sem a Fam",
+    "EventScript/Event/EVENT_000/T_EVENT_000_080": "mão do jogador (luva branca), sem a Fam",
+    "EventScript/Event/EVENT_020/T_EVENT_020_001": "respingos, sem a Fam",
+    "EventScript/Event/EVENT_020/T_EVENT_020_002": "respingos, sem a Fam",
+    "EventScript/Event/EVENT_020/T_EVENT_020_003": "respingos, sem a Fam",
+    "EventScript/Event/EVENT_END02/T_EVENT_010_050": "fechaduras, sem a Fam",
+    "EventScript/Event/EVENT_END02/T_EVENT_030_000": "porta, sem a Fam",
+    "EventScript/Event/EVENT_END02/T_EVENT_030_005": "corredor, sem a Fam",
+    "EventScript/Event/EVENT_END02/T_EVENT_030_025": "corredor, sem a Fam",
+    "EventScript/Event/EVENT_END02/T_EVENT_030_040": "papel amassado, sem a Fam",
+    "EventScript/Event/EVENT_END02/T_EVENT_030_050": "papel amassado, sem a Fam",
+    "EventScript/Event/EVENT_END02/T_EVENT_030_060": "papel amassado, sem a Fam",
+    "EventScript/Event/EVENT_090/T_EVENT_040_030": "mão do jogador (luva branca), sem a Fam",
 }
 PLAYER_HANDS = "Movie/Player/T_PLAYER_"      # mãos do jogador, não a Fam
 
@@ -37,6 +51,8 @@ for f in files:
             cands.append(f)
     elif r.startswith(("Movie/Fam/", "Movie/Event/T_EVENT", "Movie/Event/T_PRERENDER_PUKEY", "Movie/Event/T_SPECIALART",
                        "Movie/Logo/T_PRERENDER_OP", "Movie/Player/T_PLAYER_PUKEYKISS")) and f.endswith(".mp4"):
+        cands.append(f)
+    elif r.startswith("EventScript/Event/") and f.endswith(".uasset") and "/T_EVENT_" in r:
         cands.append(f)
     elif r.startswith("Art/UI/Ending/Thumbnail/") and f.endswith(".uasset"):
         cands.append(f)

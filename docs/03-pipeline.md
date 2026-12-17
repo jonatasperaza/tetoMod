@@ -64,3 +64,15 @@ Mais os 24 sprites de boca transparentes.
 - A boca de **fala em diálogo** (voz tocada pelo jogo) era o overlay de sprites. Com os sprites transparentes, a Teto não mexe a boca enquanto fala nos diálogos. As vogais estão só nos clipes que têm boca no manifesto. Alternativa futura: renderizar as bocas A1/A2 da Teto como sprites, no lugar da transparência.
 - A manga larga do modelo PSP cobre parte do rosto quando ela bebe.
 - O modelo é low-poly e a textura tem sombra embutida (visual de PSP).
+
+## Atualizações até a v0.7
+
+- **Estilo D** (padrão, `manifest["style"]`): contorno quase preto (a cor de emissão é linear), traço 0,10, sombra clara, textura suavizada e menos saturada, Freestyle só nas bordas de material. O contorno some aos poucos em volta da boca (grupo de vértices `outline`).
+- **GPU**: o build força o driver Vulkan da NVIDIA (`VK_DRIVER_FILES`) e roda 3 Blenders na RTX + 1 na Intel (`--jobs 4 --igpu-jobs 1`). Mais de 3 na RTX estoura os 6 GB e fica lento.
+- **Servidor `casa`** (`--casa-jobs 1`): Blender Linux com OpenGL por software (llvmpipe), ~18 s por quadro 1080p. Só pega flipbooks e ilustrações; vídeos ficam no PC. Falha no servidor devolve o clipe para o PC. `--pc-livre` deixa tudo no servidor.
+- **Retomada** (`--resume`): pula clipes cujos PNGs são mais novos que o manifesto e o `render_clip.py`.
+- **Copo**: palma para a câmera, dedos em volta (`HNY`, `GZ`), inclina no plano da tela ao beber (`GSIGN`).
+- **Tipos novos no manifesto**: `still` com `bg`/`fx: gray` (miniaturas), `still` sem `texture` (artes intermediárias), `video` com `size`, `fps`, `bg` (gradiente + vinheta) e `fx: ink` (artes de final). `textures.extra` injeta cópias do mesmo quadro em outro tamanho (2K).
+- **Cut-ins dos truques**: `tricks.py` recorta as 3 artes `ART_TRICK_*` dentro das molduras originais (só a forma do alfa e a borda preta vêm do jogo, nenhum pixel da Fam).
+- **Auditoria**: `audit.py` compara tudo que tem a Fam no jogo com o que o pacote troca.
+- **Pacote**: `atualizar.bat` lê a versão em `data/patches.json`, consulta o último release no GitHub, baixa, instala e atualiza a pasta.

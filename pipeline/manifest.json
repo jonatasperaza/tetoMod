@@ -1850,8 +1850,8 @@
    },
    "anchor": {
     "bone": "頭",
-    "x": 980,
-    "y": 600
+    "x": 880,
+    "y": 390
    },
    "shapes": {
     "まばたき": [
@@ -1866,7 +1866,17 @@
       0.5
      ]
     ]
-   }
+   },
+   "obj": [
+    [
+     0,
+     0,
+     0,
+     0,
+     1.8,
+     1.8
+    ]
+   ]
   },
   {
    "name": "T_FAM_STAND1_I_TYPEA",
@@ -6052,6 +6062,1365 @@
      }
     }
    }
+  },
+  {
+   "name": "EV_040_030",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    546,
+    609
+   ],
+   "fit": [
+    -1500,
+    4000
+   ],
+   "dx": 0,
+   "bg": {
+    "top": [
+     60,
+     30,
+     50
+    ],
+    "bottom": [
+     10,
+     4,
+     10
+    ],
+    "vignette": 0.9
+   },
+   "panel": [
+    687,
+    293,
+    1233,
+    902
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_090/T_EVENT_040_030.uasset",
+   "_nota": "mão da Teto estendida (aperto de mão)",
+   "shapes": {},
+   "keys": {
+    "claw": [
+     ".R"
+    ],
+    "arms": {
+     ".R": [
+      [
+       0,
+       0.4,
+       -1.2,
+       1,
+       3.0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "EV_000_020",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    973,
+    468
+   ],
+   "fit": [
+    30,
+    1500
+   ],
+   "dx": -120,
+   "bg": {
+    "top": [
+     150,
+     40,
+     110
+    ],
+    "bottom": [
+     40,
+     8,
+     34
+    ],
+    "vignette": 0.75
+   },
+   "panel": [
+    474,
+    369,
+    1447,
+    837
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_000/T_EVENT_000_020.uasset",
+   "_nota": "Teto atrás do balcão, vista de baixo, sorriso",
+   "shapes": {
+    "にこり": [
+     [
+      0,
+      0.8
+     ]
+    ]
+   },
+   "keys": {}
+  },
+  {
+   "name": "EV_000_095",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    1324,
+    587
+   ],
+   "fit": [
+    -80,
+    4200
+   ],
+   "dx": 0,
+   "bg": {
+    "top": [
+     150,
+     40,
+     110
+    ],
+    "bottom": [
+     40,
+     8,
+     34
+    ],
+    "vignette": 0.75
+   },
+   "panel": [
+    298,
+    246,
+    1622,
+    833
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_000/T_EVENT_000_095.uasset",
+   "_nota": "close rindo",
+   "shapes": {
+    "笑い ": [
+     [
+      0,
+      1
+     ]
+    ],
+    "あ": [
+     [
+      0,
+      0.8
+     ]
+    ]
+   },
+   "keys": {
+    "bones": {
+     "頭": {
+      "roll": [
+       [
+        0,
+        -8
+       ]
+      ],
+      "pitch": [
+       [
+        0,
+        -6
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "EV_000_100",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    1008,
+    341
+   ],
+   "fit": [
+    -120,
+    4600
+   ],
+   "dx": -200,
+   "bg": {
+    "top": [
+     150,
+     40,
+     110
+    ],
+    "bottom": [
+     40,
+     8,
+     34
+    ],
+    "vignette": 0.75
+   },
+   "panel": [
+    457,
+    420,
+    1465,
+    761
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_000/T_EVENT_000_100.uasset",
+   "_nota": "close dos olhos semicerrados, mão no rosto ('Que tal morrer?')",
+   "shapes": {
+    "にやり": [
+     [
+      0,
+      1
+     ]
+    ],
+    "じと目": [
+     [
+      0,
+      0.6
+     ]
+    ]
+   },
+   "keys": {
+    "claw": [
+     ".L"
+    ],
+    "arms": {
+     ".L": [
+      [
+       0,
+       0.9,
+       0.6,
+       1,
+       1.2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "EV_000_120",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    1920,
+    1080
+   ],
+   "fit": [
+    180,
+    2100
+   ],
+   "dx": 0,
+   "bg": {
+    "top": [
+     150,
+     40,
+     110
+    ],
+    "bottom": [
+     40,
+     8,
+     34
+    ],
+    "vignette": 0.75
+   },
+   "panel": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_000/T_EVENT_000_120.uasset",
+   "_nota": "mãos nas bochechas, feliz (sem sangue)",
+   "shapes": {
+    "にこり": [
+     [
+      0,
+      1
+     ]
+    ],
+    "なごみ": [
+     [
+      0,
+      0.6
+     ]
+    ]
+   },
+   "keys": {
+    "arms": {
+     ".R": [
+      [
+       0,
+       0.8,
+       0.1,
+       1,
+       0.8
+      ]
+     ],
+     ".L": [
+      [
+       0,
+       0.8,
+       0.1,
+       1,
+       0.8
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "EV_020_010",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    1060,
+    562
+   ],
+   "fit": [
+    60,
+    2000
+   ],
+   "dx": 160,
+   "bg": {
+    "top": [
+     150,
+     40,
+     110
+    ],
+    "bottom": [
+     40,
+     8,
+     34
+    ],
+    "vignette": 0.75
+   },
+   "panel": [
+    431,
+    318,
+    1491,
+    880
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_020/T_EVENT_020_010.uasset",
+   "_nota": "chama azul na mão erguida",
+   "shapes": {
+    "あ": [
+     [
+      0,
+      0.6
+     ]
+    ],
+    "にやり": [
+     [
+      0,
+      0.7
+     ]
+    ]
+   },
+   "keys": {
+    "orb": {
+     "hand": ".R"
+    },
+    "arms": {
+     ".R": [
+      [
+       0,
+       2.6,
+       -0.6,
+       1,
+       2.0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "EV_020_020",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    1061,
+    562
+   ],
+   "fit": [
+    -300,
+    3600
+   ],
+   "dx": -120,
+   "bg": {
+    "top": [
+     150,
+     40,
+     110
+    ],
+    "bottom": [
+     40,
+     8,
+     34
+    ],
+    "vignette": 0.75
+   },
+   "panel": [
+    430,
+    318,
+    1491,
+    880
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_020/T_EVENT_020_020.uasset",
+   "_nota": "close segurando a chama azul junto ao peito",
+   "shapes": {
+    "にやり": [
+     [
+      0,
+      1
+     ]
+    ],
+    "じと目": [
+     [
+      0,
+      0.5
+     ]
+    ]
+   },
+   "keys": {
+    "orb": {
+     "hand": ".R"
+    },
+    "arms": {
+     ".R": [
+      [
+       0,
+       0.9,
+       -2.4,
+       1,
+       2.2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "EV_020_025",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    1920,
+    1080
+   ],
+   "fit": [
+    -300,
+    3600
+   ],
+   "dx": -160,
+   "bg": {
+    "top": [
+     150,
+     40,
+     110
+    ],
+    "bottom": [
+     40,
+     8,
+     34
+    ],
+    "vignette": 0.75
+   },
+   "panel": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_020/T_EVENT_020_025.uasset",
+   "_nota": "mesmo close, tela cheia",
+   "shapes": {
+    "にやり": [
+     [
+      0,
+      1
+     ]
+    ],
+    "じと目": [
+     [
+      0,
+      0.5
+     ]
+    ]
+   },
+   "keys": {
+    "orb": {
+     "hand": ".R"
+    },
+    "arms": {
+     ".R": [
+      [
+       0,
+       0.9,
+       -2.4,
+       1,
+       2.2
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "EV_040_020",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    1260,
+    575
+   ],
+   "fit": [
+    -150,
+    2300
+   ],
+   "dx": 0,
+   "bg": {
+    "top": [
+     60,
+     30,
+     50
+    ],
+    "bottom": [
+     10,
+     4,
+     10
+    ],
+    "vignette": 0.9
+   },
+   "panel": [
+    328,
+    313,
+    1588,
+    888
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_090/T_EVENT_040_020.uasset",
+   "_nota": "busto com os punhos fechados",
+   "shapes": {
+    "真面目": [
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "keys": {
+    "arms": {
+     ".R": [
+      [
+       0,
+       1.4,
+       -2.6,
+       1,
+       1.4
+      ]
+     ],
+     ".L": [
+      [
+       0,
+       1.4,
+       -2.6,
+       1,
+       1.4
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "EV_040_040",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    1920,
+    1080
+   ],
+   "fit": [
+    -80,
+    2600
+   ],
+   "dx": 0,
+   "bg": {
+    "top": [
+     60,
+     30,
+     50
+    ],
+    "bottom": [
+     10,
+     4,
+     10
+    ],
+    "vignette": 0.9
+   },
+   "panel": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_090/T_EVENT_040_040.uasset",
+   "_nota": "mãos em garra avançando para a câmera, boca aberta",
+   "shapes": {
+    "あ": [
+     [
+      0,
+      1
+     ]
+    ],
+    "まばたき": [
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "keys": {
+    "claw": [
+     ".R",
+     ".L"
+    ],
+    "arms": {
+     ".R": [
+      [
+       0,
+       2.8,
+       0.4,
+       1,
+       4.0
+      ]
+     ],
+     ".L": [
+      [
+       0,
+       2.8,
+       0.4,
+       1,
+       4.0
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "EV_040_050",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    1788,
+    1051
+   ],
+   "fit": [
+    240,
+    1000
+   ],
+   "dx": 120,
+   "bg": {
+    "top": [
+     60,
+     30,
+     50
+    ],
+    "bottom": [
+     10,
+     4,
+     10
+    ],
+    "vignette": 0.9
+   },
+   "panel": [
+    0,
+    18,
+    1788,
+    1069
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_090/T_EVENT_040_050.uasset",
+   "_nota": "corpo inteiro, cabisbaixa (sem correntes)",
+   "shapes": {
+    "困る": [
+     [
+      0,
+      0.8
+     ]
+    ],
+    "じと目": [
+     [
+      0,
+      0.6
+     ]
+    ]
+   },
+   "keys": {}
+  },
+  {
+   "name": "EV_030_010",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    784,
+    562
+   ],
+   "fit": [
+    -60,
+    2400
+   ],
+   "dx": -300,
+   "bg": {
+    "top": [
+     40,
+     34,
+     40
+    ],
+    "bottom": [
+     8,
+     6,
+     8
+    ],
+    "vignette": 0.9
+   },
+   "panel": [
+    569,
+    321,
+    1353,
+    883
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_END02/T_EVENT_030_010.uasset",
+   "_nota": "espiando pela porta (porta escura à esquerda)",
+   "shapes": {
+    "にやり": [
+     [
+      0,
+      0.7
+     ]
+    ],
+    "じと目": [
+     [
+      0,
+      0.5
+     ]
+    ]
+   },
+   "keys": {
+    "bones": {
+     "頭": {
+      "roll": [
+       [
+        0,
+        10
+       ]
+      ]
+     }
+    }
+   },
+   "draw": [
+    {
+     "rect": [
+      0,
+      0,
+      470,
+      562
+     ],
+     "color": [
+      22,
+      20,
+      22,
+      255
+     ],
+     "front": true
+    }
+   ]
+  },
+  {
+   "name": "EV_030_020",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    784,
+    562
+   ],
+   "fit": [
+    -60,
+    2400
+   ],
+   "dx": -120,
+   "bg": {
+    "top": [
+     40,
+     34,
+     40
+    ],
+    "bottom": [
+     8,
+     6,
+     8
+    ],
+    "vignette": 0.9
+   },
+   "panel": [
+    569,
+    321,
+    1353,
+    883
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_END02/T_EVENT_030_020.uasset",
+   "_nota": "espiando pela fresta da porta",
+   "shapes": {
+    "じと目": [
+     [
+      0,
+      0.8
+     ]
+    ],
+    "口角下げ": [
+     [
+      0,
+      0.5
+     ]
+    ]
+   },
+   "keys": {
+    "bones": {
+     "頭": {
+      "roll": [
+       [
+        0,
+        14
+       ]
+      ]
+     }
+    }
+   },
+   "draw": [
+    {
+     "rect": [
+      0,
+      0,
+      300,
+      562
+     ],
+     "color": [
+      22,
+      20,
+      22,
+      255
+     ],
+     "front": true
+    },
+    {
+     "rect": [
+      560,
+      0,
+      784,
+      562
+     ],
+     "color": [
+      18,
+      16,
+      18,
+      255
+     ],
+     "front": true
+    }
+   ]
+  },
+  {
+   "name": "EV_060_020",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    1164,
+    515
+   ],
+   "fit": [
+    -200,
+    3000
+   ],
+   "dx": -240,
+   "bg": {
+    "top": [
+     150,
+     40,
+     110
+    ],
+    "bottom": [
+     40,
+     8,
+     34
+    ],
+    "vignette": 0.75
+   },
+   "panel": [
+    377,
+    338,
+    1541,
+    853
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_END10/T_EVENT_060_020.uasset",
+   "_nota": "de perfil, sorriso tranquilo",
+   "shapes": {
+    "にこり": [
+     [
+      0,
+      0.8
+     ]
+    ],
+    "じと目": [
+     [
+      0,
+      0.3
+     ]
+    ]
+   },
+   "keys": {
+    "bones": {
+     "頭": {
+      "roll": [
+       [
+        0,
+        8
+       ]
+      ],
+      "yaw": [
+       [
+        0,
+        -25
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "EV_060_030",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    1164,
+    515
+   ],
+   "fit": [
+    -200,
+    3000
+   ],
+   "dx": -240,
+   "bg": {
+    "top": [
+     150,
+     40,
+     110
+    ],
+    "bottom": [
+     40,
+     8,
+     34
+    ],
+    "vignette": 0.75
+   },
+   "panel": [
+    377,
+    338,
+    1541,
+    853
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_END10/T_EVENT_060_030.uasset",
+   "_nota": "de perfil, olhos fechados",
+   "shapes": {
+    "にこり": [
+     [
+      0,
+      1
+     ]
+    ],
+    "まばたき": [
+     [
+      0,
+      1
+     ]
+    ]
+   },
+   "keys": {
+    "bones": {
+     "頭": {
+      "roll": [
+       [
+        0,
+        8
+       ]
+      ],
+      "yaw": [
+       [
+        0,
+        -25
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "EV_060_040",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    1920,
+    1080
+   ],
+   "fit": [
+    60,
+    2300
+   ],
+   "dx": -120,
+   "bg": {
+    "top": [
+     150,
+     40,
+     110
+    ],
+    "bottom": [
+     40,
+     8,
+     34
+    ],
+    "vignette": 0.75
+   },
+   "panel": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_END10/T_EVENT_060_040.uasset",
+   "_nota": "estendendo o copo para a câmera, rindo",
+   "shapes": {
+    "笑い ": [
+     [
+      0,
+      1
+     ]
+    ],
+    "あ": [
+     [
+      0,
+      0.8
+     ]
+    ]
+   },
+   "keys": {
+    "arms": {
+     ".R": [
+      [
+       0,
+       3.0,
+       0.6,
+       1,
+       3.5
+      ]
+     ]
+    },
+    "glass": {
+     "hand": ".R"
+    }
+   }
+  },
+  {
+   "name": "EV_040_010",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    1202,
+    567
+   ],
+   "fit": [
+    -40,
+    3000
+   ],
+   "dx": 0,
+   "bg": {
+    "top": [
+     60,
+     30,
+     50
+    ],
+    "bottom": [
+     10,
+     4,
+     10
+    ],
+    "vignette": 0.9
+   },
+   "panel": [
+    360,
+    325,
+    1562,
+    892
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_090/T_EVENT_040_010.uasset",
+   "_nota": "dormindo no sofá (IA)",
+   "shapes": {},
+   "keys": {}
+  },
+  {
+   "name": "EV_060_010",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    940,
+    417
+   ],
+   "fit": [
+    -1500,
+    4000
+   ],
+   "dx": 0,
+   "bg": {
+    "top": [
+     150,
+     40,
+     110
+    ],
+    "bottom": [
+     40,
+     8,
+     34
+    ],
+    "vignette": 0.75
+   },
+   "panel": [
+    498,
+    389,
+    1438,
+    806
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_END10/T_EVENT_060_010.uasset",
+   "_nota": "aperto de mão (IA)",
+   "shapes": {},
+   "keys": {}
+  },
+  {
+   "name": "EV_050_030",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    552,
+    551
+   ],
+   "fit": [
+    -1500,
+    4000
+   ],
+   "dx": 0,
+   "bg": {
+    "top": [
+     60,
+     30,
+     50
+    ],
+    "bottom": [
+     10,
+     4,
+     10
+    ],
+    "vignette": 0.9
+   },
+   "panel": [
+    684,
+    339,
+    1236,
+    890
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_END09/T_EVENT_050_030.uasset",
+   "_nota": "chave na palma (IA, sem sangue)",
+   "shapes": {},
+   "keys": {}
+  },
+  {
+   "name": "EV_050_040",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    551,
+    551
+   ],
+   "fit": [
+    -1500,
+    4000
+   ],
+   "dx": 0,
+   "bg": {
+    "top": [
+     60,
+     30,
+     50
+    ],
+    "bottom": [
+     10,
+     4,
+     10
+    ],
+    "vignette": 0.9
+   },
+   "panel": [
+    685,
+    339,
+    1236,
+    890
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_END09/T_EVENT_050_040.uasset",
+   "_nota": "chave dourada na palma (IA)",
+   "shapes": {},
+   "keys": {}
+  },
+  {
+   "name": "EV_050_060",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    552,
+    551
+   ],
+   "fit": [
+    -100,
+    4000
+   ],
+   "dx": 0,
+   "bg": {
+    "top": [
+     60,
+     30,
+     50
+    ],
+    "bottom": [
+     10,
+     4,
+     10
+    ],
+    "vignette": 0.9
+   },
+   "panel": [
+    684,
+    339,
+    1236,
+    890
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_END09/T_EVENT_050_060.uasset",
+   "_nota": "rosa no olho (IA, sem sangue)",
+   "shapes": {},
+   "keys": {}
+  },
+  {
+   "name": "EV_050_070",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    1920,
+    1080
+   ],
+   "fit": [
+    80,
+    2400
+   ],
+   "dx": 0,
+   "bg": {
+    "top": [
+     60,
+     30,
+     50
+    ],
+    "bottom": [
+     10,
+     4,
+     10
+    ],
+    "vignette": 0.9
+   },
+   "panel": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_END09/T_EVENT_050_070.uasset",
+   "_nota": "diante da cruz (IA, sem ferimentos)",
+   "shapes": {},
+   "keys": {}
+  },
+  {
+   "name": "EV_050_080",
+   "type": "still",
+   "lote": 7,
+   "pose": "keys",
+   "frames": 1,
+   "size": [
+    1017,
+    541
+   ],
+   "fit": [
+    -200,
+    4200
+   ],
+   "dx": 0,
+   "bg": {
+    "top": [
+     60,
+     30,
+     50
+    ],
+    "bottom": [
+     10,
+     4,
+     10
+    ],
+    "vignette": 0.9
+   },
+   "panel": [
+    474,
+    332,
+    1491,
+    873
+   ],
+   "texture": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/EventScript/Event/EVENT_END09/T_EVENT_050_080.uasset",
+   "_nota": "rosa no olho, escuro (IA)",
+   "shapes": {},
+   "keys": {}
   }
  ],
  "style": "D",

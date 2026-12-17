@@ -23,7 +23,7 @@ import threading
 import cv2
 import imageio_ffmpeg
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools-src", "texinject"))
@@ -256,6 +256,19 @@ def still_post(clip, src):
             bg = Image.merge("RGBA", (bg.convert("L"),) * 3 + (bg.split()[3],))
         bg.alpha_composite(im)
         im = bg
+    for d in clip.get("draw", []):               # formas simples por cima do fundo (ex.: batente de porta escuro)
+        ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(ov).rectangle(d["rect"], fill=tuple(d["color"]))
+        if d.get("front"):
+            im.alpha_composite(ov)
+        else:
+            ov.alpha_composite(im); im = ov
+    if clip.get("panel"):                         # quadrinho: a arte ocupa só o retângulo do painel, resto preto
+        W, H = clip.get("canvas", [1920, 1080])
+        x0, y0, x1, y1 = clip["panel"]
+        cv = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+        cv.paste(im.convert("RGBA").resize((x1 - x0, y1 - y0), Image.LANCZOS), (x0, y0))
+        im = cv
     dst = os.path.join(BUILD, "stills", clip["name"] + ".png")
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     im.save(dst)
@@ -320,7 +333,17 @@ def texture_jobs(clips, manifest):
             continue
         if clip["type"] == "still":     # uma textura: o quadro 0 do render
             src = os.path.join(BUILD, "frames", clip["name"], "0000.png")
-            if clip.get("bg") or clip.get("fx"):   # miniatura: fundo próprio e/ou tons de cinza
+            ai = os.path.join(BUILD, "ia", "geradas", "painel_" + clip["name"][3:] + ".png")
+            full = os.path.join(BUILD, "ia", "geradas", clip["name"] + ".png")
+            if os.path.exists(full):            # arte de IA já no tamanho da textura (ex.: STAND1/2 de corpo inteiro)
+                jobs.append((clip["texture"], full))
+                continue
+            if clip["name"].startswith("EV_") and os.path.exists(ai):   # painel desenhado por IA no lugar do render
+                ai_clip = dict(clip, bg=None, fx=None, draw=[])
+                src = still_post(ai_clip, ai)
+                jobs.append((clip["texture"], src))
+                continue
+            if clip.get("bg") or clip.get("fx") or clip.get("panel"):   # miniatura/quadrinho: fundo, cinza, painel
                 src = still_post(clip, src)
             jobs.append((clip["texture"], src))
             continue

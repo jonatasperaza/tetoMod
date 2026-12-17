@@ -29,6 +29,9 @@ def types_of(pkg):
 
 def art(build, kind):
     p = os.path.join(build, "frames", f"ART_TRICK_{kind}", "0000.png")
+    ai = os.path.join(build, "ia", "geradas", f"ART_TRICK_{kind}.png")   # arte de IA tem prioridade sobre o render
+    if os.path.exists(ai):
+        p = ai
     im = Image.open(p).convert("RGBA")
     bg = Image.new("RGBA", im.size, BG[kind] + (255,))
     bg.alpha_composite(im)

@@ -3,7 +3,10 @@ MOD TETO para PUKEY GODDESS SHOT TRICK (versão de teste, não oficial)
 
 Troca a demônia Femme (Fam) pela Kasane Teto em 58 vídeos (idle, brinde, bebida, vômito, sugestão,
 vitória, resultado, eventos e artes de final), nos flipbooks, nas ilustrações do salão, nos cut-ins
-dos truques, nas miniaturas da galeria de finais e na boca dos diálogos. Estilo de desenho com traço preto.
+dos truques, nas miniaturas da galeria de finais, nos 22 painéis de quadrinho dos eventos e na boca dos
+diálogos. Vídeos e flipbooks: modelo 3D com traço de desenho. Painéis, salão, truques e miniaturas:
+ilustrações geradas por IA (Gemini) a partir da Teto.
+AVISO: jogo de terror; o final 09 tem painéis com sangue estilizado.
 Nada online é alterado (conquistas continuam normais). Nenhum arquivo do jogo é modificado.
 
 INSTALAR
@@ -28,12 +31,13 @@ COMO FUNCIONA
   Feito para a versão 27263398 do jogo. Se o jogo atualizar, rode o instalador de novo.
 
 O QUE AINDA É DA FAM NESTA VERSÃO (de propósito)
-  Pukey Kiss, a arte especial 030 e a miniatura dela (cena com sangue), e a abertura animada
+  Pukey Kiss, a arte especial 030 e a miniatura dela, e a abertura animada
   (tem a música e os créditos originais). Vozes, textos e o nome "Femme" são os originais.
 
 CRÉDITOS
   Kasane Teto © TWINDRILL
   Modelo: "Kasane Teto PSP (With Bones)" por zHairezt (Sketchfab, CC BY 4.0)
+  Ilustrações 2D: geradas com IA (Google Gemini) a partir do modelo acima.
   Jogo: PUKEY GODDESS SHOT TRICK © WHO YOU / Alliance Arts. Mod não oficial, sem ligação com os autores.
   retoc (MIT, Truman Kilen e Archengius) — ver tools/retoc-LICENSE.txt
   Mod pessoal, gratuito e não comercial.

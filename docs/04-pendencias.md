@@ -2,27 +2,32 @@
 
 Levantamento de 2026-12-17, feito a partir da lista de arquivos do jogo (`extracted/filelist.txt`), comparada com `pipeline/manifest.json`.
 
-## Situação (v0.7)
+## Situação (v0.9)
 
-Auditoria automática (`python -I tools-src/pipeline/audit.py`, depois de um build): **222 itens trocados, 15 ficam de propósito, 0 faltando.**
+Auditoria (`python -I tools-src/pipeline/audit.py`): **245 trocados, 29 ficam de propósito, 0 faltando.** Agora inclui os quadrinhos dos eventos (`EventScript/Event`).
 
-| Grupo | Feito | Observação |
+| Grupo | Feito | Como |
 |---|---|---|
-| Vídeos da Fam (`Movie/Fam`) | 52 de 54 | `PUKE_A_06` e `RULE_CUTIN` não mostram a Fam |
-| Flipbooks (vômito, brinde, resultado, vitória, balcão) | todos | inclui o quadro 2K do evento 010 |
-| Ilustrações do salão (`STAND1`/`STAND2`) | 2 de 2 | |
-| Boca dos diálogos (24 sprites + tabela) | 25 de 25 | |
-| Cut-ins dos truques (`T_FAM_TRICK`) | 70 de 70 | 3 quadros vazios ficam como estão; arte da Teto recortada na moldura original (`tricks.py`) |
-| Vídeos de evento (`T_EVENT_010_090`, `T_PRERENDER_PUKEY*`, `T_SPECIALART_000/010/020`) | 6 de 6 | áudio original é mudo; geramos silêncio |
-| Miniaturas dos finais | 7 de 8 com a Fam | `T_ENDING_060` fica (arte com sangue) |
+| Vídeos da Fam | 52 de 54 | render 3D (Blender) |
+| Flipbooks | todos | render 3D |
+| Ilustrações do salão (`STAND1/2`) | 2 de 2 | IA (Gemini), recorte de fundo verde |
+| Boca dos diálogos | 25 de 25 | render 3D |
+| Cut-ins dos truques | 70 de 70 | 3 artes de IA recortadas na moldura (`tricks.py`) |
+| Vídeos de evento | 6 de 6 | render 3D |
+| Miniaturas dos finais | 7 de 7 | IA, cinza aplicado por `ia_still.py` |
+| Painéis de quadrinho dos eventos | 22 de 22 | IA; final 09 com sangue estilizado (chaves e rosas), cruz sem |
+
+Arte de IA: `build/ia/geradas/` (fora do git). O build usa a IA quando o arquivo existe (`painel_<tex>.png`, `<clipe>.png`, `ART_TRICK_*.png`); senão, o render 3D.
+Geração: `tools-src/pipeline/agy_conta.ps1` (agy por conta do Maestri), `ia_salvar.py` (painéis), `ia_still.py` (miniaturas e truques).
 
 ### Fica com a Fam de propósito
-- `T_PLAYER_PUKEYKISS_A` (regra 3), `T_SPECIALART_030` e a miniatura `T_ENDING_060` (cena com sangue).
-- Abertura `T_PRERENDER_OP_EN/JP/SC` (40 s, música e créditos da equipe original: a música não pode ir no pacote).
-- Vozes, textos, nome "Femme", efeitos sonoros, LUTs de cor, vagalumes e lógica de jogo.
+- `T_PLAYER_PUKEYKISS_A` (regra 3), `T_SPECIALART_030` e a miniatura `T_ENDING_060`.
+- Abertura `T_PRERENDER_OP_*` (música e créditos originais).
+- Painéis sem a Fam (portas, corredores, papéis, respingos, mãos de luva branca do jogador): listados em `audit.py`.
+- Vozes, textos, nome "Femme", efeitos sonoros e lógica de jogo.
 
-### Falta antes da 1.0
-- **Teste no jogo** dos cut-ins dos truques (proporção 16:9 das texturas quadradas), dos vídeos de evento e das miniaturas.
+### Em teste
+- Vídeos com IA no lugar do 3D (teste com 1 idle em `build/ia/video/`).
 
 ## Trocar por outra personagem: o que é preciso
 
