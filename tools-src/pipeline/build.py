@@ -87,6 +87,113 @@ def render_is_fresh(clip, out, manifest_path):
     return min(os.path.getmtime(f) for f in pngs) > newest_src
 
 
+# ------------------------------------------------------------------ servidor "casa" (CPU, sem GPU)
+# Blender 5.3.1 Linux em ~/tetomod-render, renderizando por software (OpenGL llvmpipe; o Vulkan lavapipe trava).
+# Mesmo resultado do PC (diferença média 0,02/255), bem mais lento: fica com os clipes pequenos.
+CASA_DIR = "tetomod-render"
+CASA_ENV = "LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless GALLIUM_DRIVER=llvmpipe"
+
+
+def ssh(script, stdin_bytes=None, capture=False):
+    """Roda um script bash no servidor (heredoc pelo stdin, como manda o CLAUDE.md)."""
+    if stdin_bytes is None:
+        r = subprocess.run(["wsl", "ssh", "casa", "bash -s"], input=script.encode(), capture_output=True)
+    else:                                     # dados binários pelo stdin: o script vai como argumento
+        r = subprocess.run(["wsl", "ssh", "casa", script], input=stdin_bytes, capture_output=True)
+    if r.returncode != 0:
+        raise SystemExit("casa: " + r.stderr.decode(errors="replace")[-1500:])
+    return r.stdout
+
+
+def casa_sync(manifest_path):
+    """Envia modelo, scripts e manifesto atuais (tar pelo ssh)."""
+    import io, tarfile, hashlib
+    h = hashlib.sha256()
+    for f in sorted(glob.glob(os.path.join(ROOT, "teto", "**", "*"), recursive=True)):
+        if os.path.isfile(f):
+            h.update(f.encode()); h.update(str(os.path.getsize(f)).encode()); h.update(str(os.path.getmtime(f)).encode())
+    tag = h.hexdigest()[:16]
+    have = ssh(f"cat ~/{CASA_DIR}/proj/teto.tag 2>/dev/null || true").decode().strip()
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as t:
+        if have != tag:                       # o modelo só sobe quando muda
+            t.add(os.path.join(ROOT, "teto"), "teto")
+            info = tarfile.TarInfo("teto.tag"); info.size = len(tag)
+            t.addfile(info, io.BytesIO(tag.encode()))
+        t.add(os.path.join(ROOT, "tools-src", "blender"), "tools-src/blender")
+        t.add(manifest_path, "pipeline/manifest.json")
+    ssh(f"mkdir -p ~/{CASA_DIR}/proj && tar xzf - -C ~/{CASA_DIR}/proj", buf.getvalue())
+
+
+def render_casa(clip):
+    out = os.path.join(BUILD, "frames", clip["name"])
+    nm = clip["name"]
+    ssh(f"""cd ~/{CASA_DIR}/proj && rm -rf ../out/{nm} && {CASA_ENV} ../blender-5.3.1-linux-x64/blender -b --factory-startup \
+--gpu-backend opengl --python tools-src/blender/render_clip.py -- pipeline/manifest.json {nm} ../out/{nm} > ../out_{nm}.log 2>&1 \
+|| {{ tail -5 ../out_{nm}.log; exit 1; }}""")
+    data = ssh(f"cd ~/{CASA_DIR}/out/{nm} && tar cf - . && cd .. && rm -rf {nm} ../out_{nm}.log", b"")
+    import io, tarfile
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    with tarfile.open(fileobj=io.BytesIO(data)) as t:
+        t.extractall(out, filter="data")
+    print(f"  {nm}: casa", flush=True)
+    return out
+
+
+def clip_cost(c):
+    """Peso aproximado do render: quadros × pixels."""
+    if c["type"] == "flipbook":
+        return len(c["textures"]["frames"]) * 1920 * 1080 * 2
+    if c["type"] == "still":
+        return c["size"][0] * c["size"][1]
+    return c["frames"] * 2560 * 1440
+
+
+def render_all(clips, manifest_path, pc_jobs, casa_jobs):
+    """Fila única: o PC pega do maior para o menor, o servidor do menor para o maior."""
+    import collections
+    todo = [c for c in clips if not (RESUME and render_is_fresh(c, os.path.join(BUILD, "frames", c["name"]), manifest_path))]
+    for c in clips:
+        if c not in todo:
+            print(f"  {c['name']}: já renderizado (retomada)", flush=True)
+    q = collections.deque(sorted(todo, key=clip_cost, reverse=True))
+    lock = threading.Lock()
+    errors = []
+    if casa_jobs:
+        casa_sync(manifest_path)
+
+    def worker(where):
+        while True:
+            with lock:
+                if not q or errors:
+                    return
+                c = q.pop() if where == "casa" else q.popleft()
+            try:
+                (render_casa if where == "casa" else lambda c: render(c, manifest_path))(c)
+                print(f"  render ok: {c['name']}", flush=True)
+            except SystemExit as e:
+                if where == "casa":            # falhou no servidor: devolve para o PC
+                    print(f"  {c['name']}: casa falhou ({str(e)[-200:]}), vai para o PC", flush=True)
+                    with lock:
+                        q.append(c)
+                    if pc_jobs:
+                        return
+                errors.append(e)
+                return
+
+    ts = [threading.Thread(target=worker, args=("pc",)) for _ in range(pc_jobs)]
+    ts += [threading.Thread(target=worker, args=("casa",)) for _ in range(casa_jobs)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    if errors:
+        raise errors[0]
+    if q:
+        raise SystemExit(f"sobraram {len(q)} clipes sem render")
+
+
 # GPU integrada como ajudante: --igpu-jobs N vagas rodam na Intel, o resto na NVIDIA (cada vaga puxa o próximo clipe)
 _INTEL_ICD = sorted(glob.glob(r"C:\Windows\System32\DriverStore\FileRepository\iigd*\igvk64.json"))
 IGPU_SLOTS = threading.Semaphore(0)
@@ -496,13 +603,17 @@ def main():
     ap.add_argument("--jobs", type=int, default=5, help="Blenders em paralelo no render")
     ap.add_argument("--resume", action="store_true", help="pula clipes já renderizados com o manifesto e o script atuais")
     ap.add_argument("--encode-jobs", type=int, default=8, help="encodes de vídeo em paralelo (CPU)")
+    ap.add_argument("--casa-jobs", type=int, default=0, help="Blenders no servidor casa (CPU, pega os clipes pequenos)")
+    ap.add_argument("--pc-livre", action="store_true", help="não usa o PC para render: tudo no servidor (lento)")
     ap.add_argument("--igpu-jobs", type=int, default=1, help="quantas dessas vagas rodam na GPU integrada")
     a = ap.parse_args()
     manifest = json.load(open(a.manifest, encoding="utf-8"))
     clips = manifest["clips"]
     global RESUME
     RESUME = a.resume
-    for _ in range(min(a.igpu_jobs, a.jobs - 1)):
+    if a.pc_livre:
+        a.jobs, a.casa_jobs = 0, max(a.casa_jobs, 2)
+    for _ in range(max(0, min(a.igpu_jobs, a.jobs - 1))):
         IGPU_SLOTS.release()
     if a.only:
         want = a.only.split(",")
@@ -515,11 +626,8 @@ def main():
         return
     shutil.rmtree(os.path.join(BUILD, "stage"), ignore_errors=True)
     if not a.skip_render:
-        from concurrent.futures import ThreadPoolExecutor
-        step(f"render de {len(clips)} clipes ({sum(c['frames'] for c in clips)} quadros, {a.jobs} em paralelo)")
-        with ThreadPoolExecutor(a.jobs) as ex:
-            for c, _ in zip(clips, ex.map(lambda c: render(c, os.path.abspath(a.manifest)), clips)):
-                print(f"  render ok: {c['name']}", flush=True)
+        step(f"render de {len(clips)} clipes ({sum(c['frames'] for c in clips)} quadros, {a.jobs} no PC + {a.casa_jobs} no servidor)")
+        render_all(clips, os.path.abspath(a.manifest), a.jobs, a.casa_jobs)
     vids = [c for c in clips if c["type"] == "video"]
     if vids:                                   # cada encode usa ~2 threads: vários clipes ao mesmo tempo enchem a CPU
         from concurrent.futures import ThreadPoolExecutor

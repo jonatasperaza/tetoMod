@@ -4247,6 +4247,328 @@
      ]
     }
    }
+  },
+  {
+   "name": "PF_FAM_PUKE_A_02",
+   "type": "flipbook",
+   "frames": 36,
+   "pose": "counter",
+   "lote": 3,
+   "_nota": "enjoo com as mãos no balcão: tonta, bochecha cheia, cabeça desaba no balcão",
+   "textures": {
+    "dir": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/Art/Character/Fam/Texture/T_FAM_PUKE_A_02",
+    "prefix": "T_FAM_PUKE_A_02",
+    "path": "{layer}/{name}",
+    "frames": [
+     1,
+     7,
+     10,
+     13,
+     17,
+     21,
+     25,
+     29,
+     31,
+     35
+    ]
+   },
+   "anchor": {
+    "bone": "頭",
+    "x": 960,
+    "y": 400
+   },
+   "hands_px": [
+    [
+     1315,
+     950
+    ],
+    [
+     665,
+     950
+    ]
+   ],
+   "drop": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     0.1
+    ],
+    [
+     24,
+     0.15
+    ],
+    [
+     29,
+     1
+    ],
+    [
+     35,
+     1
+    ]
+   ],
+   "shapes": {
+    "瞳小": [
+     [
+      0,
+      1
+     ],
+     [
+      24,
+      1
+     ],
+     [
+      28,
+      0
+     ]
+    ],
+    "困る": [
+     [
+      0,
+      1
+     ]
+    ],
+    "びっくり": [
+     [
+      0,
+      0.3
+     ],
+     [
+      10,
+      0.6
+     ],
+     [
+      24,
+      0.6
+     ]
+    ],
+    "ω□": [
+     [
+      0,
+      0
+     ],
+     [
+      10,
+      0.7
+     ],
+     [
+      24,
+      0.9
+     ]
+    ],
+    "口角下げ": [
+     [
+      0,
+      0.6
+     ]
+    ],
+    "まばたき": [
+     [
+      26,
+      0
+     ],
+     [
+      29,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "type": "flipbook",
+   "pose": "chin",
+   "lote": 4,
+   "anchor": {
+    "bone": "頭",
+    "x": 900,
+    "y": 470
+   },
+   "chin": {
+    "flat_px": [
+     760,
+     880
+    ],
+    "roll": -10,
+    "pitch": 4,
+    "lean": 24
+   },
+   "name": "PF_FAM_RESULT_A_TYPEA_01",
+   "frames": 13,
+   "_nota": "fim da rodada: queixo na mão, olhar de deboche, pisca",
+   "shapes": {
+    "じと目": [
+     [
+      0,
+      0.7
+     ]
+    ],
+    "にやり": [
+     [
+      0,
+      0.6
+     ]
+    ],
+    "まばたき": [
+     [
+      0,
+      0
+     ],
+     [
+      9,
+      1
+     ],
+     [
+      12,
+      0
+     ]
+    ]
+   },
+   "textures": {
+    "dir": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/Art/Character/Fam/Texture/T_FAM_RESULT_A_TYPEA_01",
+    "prefix": "T_FAM_RESULT_A_TYPEA_01",
+    "path": "{layer}/{name}",
+    "frames": [
+     1,
+     10,
+     13
+    ]
+   }
+  },
+  {
+   "type": "flipbook",
+   "pose": "chin",
+   "lote": 4,
+   "anchor": {
+    "bone": "頭",
+    "x": 900,
+    "y": 470
+   },
+   "chin": {
+    "flat_px": [
+     760,
+     880
+    ],
+    "roll": -10,
+    "pitch": 4,
+    "lean": 24
+   },
+   "name": "PF_FAM_RESULT_A_TYPEB_01",
+   "frames": 13,
+   "_nota": "fim da rodada: queixo na mão, sorriso calmo, pisca",
+   "shapes": {
+    "じと目": [
+     [
+      0,
+      0.5
+     ]
+    ],
+    "にこり": [
+     [
+      0,
+      0.5
+     ]
+    ],
+    "口角上げ": [
+     [
+      0,
+      0.4
+     ]
+    ],
+    "まばたき": [
+     [
+      0,
+      0
+     ],
+     [
+      9,
+      1
+     ],
+     [
+      12,
+      0
+     ]
+    ]
+   },
+   "textures": {
+    "dir": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/Art/Character/Fam/Texture/T_FAM_RESULT_A_TYPEB_01",
+    "prefix": "T_FAM_RESULT_A_TYPEB_01",
+    "path": "{layer}/{name}",
+    "frames": [
+     1,
+     10,
+     13
+    ]
+   }
+  },
+  {
+   "type": "flipbook",
+   "pose": "chin",
+   "lote": 4,
+   "anchor": {
+    "bone": "頭",
+    "x": 900,
+    "y": 470
+   },
+   "chin": {
+    "flat_px": [
+     760,
+     880
+    ],
+    "roll": -10,
+    "pitch": 4,
+    "lean": 24
+   },
+   "name": "PF_FAM_RESULT_A_TYPEC_01",
+   "frames": 4,
+   "_nota": "fim da rodada: queixo na mão, cara de enjoo/contrariada",
+   "shapes": {
+    "じと目": [
+     [
+      0,
+      0.6
+     ]
+    ],
+    "困る": [
+     [
+      0,
+      0.7
+     ]
+    ],
+    "口角下げ": [
+     [
+      0,
+      0.6
+     ]
+    ],
+    "まばたき": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      0.6
+     ],
+     [
+      3,
+      0
+     ]
+    ]
+   },
+   "textures": {
+    "dir": "PUKEY_GODDESS_SHOT_TRICK/Content/Bacchus/Art/Character/Fam/Texture/T_FAM_RESULT_A_TYPEC_01",
+    "prefix": "T_FAM_RESULT_A_TYPEC_01",
+    "path": "{layer}/{name}",
+    "frames": [
+     1,
+     2,
+     3,
+     4
+    ]
+   }
   }
- ]
+ ],
+ "style": "D"
 }

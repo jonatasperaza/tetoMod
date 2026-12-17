@@ -40,9 +40,13 @@ TEX_FOR_MAT = {
     "Body 1": "CRM_TE_000_bod_00.png", "Body 2": "CRM_TE_000_bod_00.png", "Body 3": "CRM_TE_000_bod_00.png",
     "Normal Hands": "CRM_TE_000_bod_00.png",
 }
-SHADOW = (0.72, 0.66, 0.78)
-OUTLINE = (0.08, 0.05, 0.07)
-OUTLINE_W = 0.07
+STYLE = os.environ.get("TETO_STYLE", manifest.get("style", "A"))
+# A = original; B = traço grosso + cor menos saturada; C = B + dobras; D = B com traço PRETO (cor linear ~0) + linhas entre materiais
+SHADOW = (0.72, 0.66, 0.78) if STYLE == "A" else (0.80, 0.74, 0.86)
+OUTLINE = (0.002, 0.0015, 0.002) if STYLE == "D" else (0.08, 0.05, 0.07)   # emissão é linear: 0.08 vira ~30% de cinza na tela
+OUTLINE_W = 0.07 if STYLE == "A" else (0.10 if STYLE == "D" else 0.11)
+TEX_INTERP = "Closest" if STYLE == "A" else "Linear"
+TEX_SAT, TEX_VAL = (1.0, 1.0) if STYLE == "A" else (0.88, 1.06)
 FLAT_MATS = {"Head", "Eyes", "Brows", "Inner Mouth", "Teeth"}
 HAND_MAT = "Normal Hands"
 
@@ -77,8 +81,10 @@ def toon_material(mat, image=None, color=None, flat=False):
     L(dif.outputs["BSDF"], s2r.inputs["Shader"])
     L(s2r.outputs["Color"], ramp.inputs["Fac"])
     if image is not None:
-        tex = n("ShaderNodeTexImage"); tex.image = image; tex.interpolation = "Closest"
-        L(tex.outputs["Color"], mul.inputs["A"])
+        tex = n("ShaderNodeTexImage"); tex.image = image; tex.interpolation = TEX_INTERP
+        hsv = n("ShaderNodeHueSaturation"); hsv.inputs["Saturation"].default_value = TEX_SAT; hsv.inputs["Value"].default_value = TEX_VAL
+        L(tex.outputs["Color"], hsv.inputs["Color"])
+        L(hsv.outputs["Color"], mul.inputs["A"])
         L(tex.outputs["Alpha"], mix.inputs["Fac"])
     else:
         mul.inputs["A"].default_value = (*color[:3], 1)
@@ -116,6 +122,28 @@ outline_mat.node_tree.links.new(e.outputs["Emission"], outline_mat.node_tree.nod
 mesh.data.materials.append(outline_mat)
 sol = mesh.modifiers.new("Outline", "SOLIDIFY")
 sol.thickness, sol.offset, sol.use_flip_normals, sol.use_rim = OUTLINE_W, 1, True, False
+# sem contorno na boca: o casco invertido da boca/dentes aparecia como riscos pretos nos cantos dos lábios
+_no_out = {i for i, s_ in enumerate(mesh.material_slots) if s_.material.name in ("Inner Mouth", "Teeth")}
+_mouth_v = {v for p_ in mesh.data.polygons if p_.material_index in _no_out for v in p_.vertices}
+vg_o = mesh.vertex_groups.new(name="outline")
+_w1 = [v.index for v in mesh.data.vertices if v.index not in _mouth_v]
+if _mouth_v:                              # em volta da boca o traço some aos poucos (corte seco deixava cunhas pretas)
+    _co = [mesh.data.vertices[i_].co for i_ in _mouth_v]
+    _lo = Vector([min(c[k] for c in _co) for k in range(3)]); _hi = Vector([max(c[k] for c in _co) for k in range(3)])
+    _r = (_hi - _lo).length
+    _cen = (_lo + _hi) / 2
+    _w1 = []
+    for v in mesh.data.vertices:
+        if v.index in _mouth_v:
+            continue
+        d = max(0.0, max(abs(v.co[k] - _cen[k]) - (_hi[k] - _lo[k]) / 2 for k in range(3)))
+        w = min(1.0, max(0.0, (d - 0.15 * _r) / (0.6 * _r)))
+        if w >= 1.0:
+            _w1.append(v.index)
+        else:
+            vg_o.add([v.index], w, "REPLACE")
+vg_o.add(_w1, 1.0, "REPLACE")
+sol.vertex_group, sol.thickness_vertex_group = "outline", 0.0
 sol.material_offset = len(mesh.data.materials) - 1
 
 holdout = bpy.data.materials.new("Holdout")
@@ -286,7 +314,7 @@ def hand_frame(side):
 
 
 
-def grip(side, fdir, palm):
+def grip(side, fdir, palm, curl=1.0):
     """Gira a mão para os dedos apontarem em fdir com a palma virada para palm, e fecha os dedos (punho em volta do copo)."""
     f1 = Vector(fdir).normalized()
     n1 = (Vector(palm) - Vector(palm).project(f1)).normalized()
@@ -306,7 +334,7 @@ def grip(side, fdir, palm):
             bb = pb[nm]
             d = (bb.tail - bb.head).normalized()
             _, pn, _ = hand_frame(side)
-            rot(nm, d.cross(pn), ang)
+            rot(nm, d.cross(pn), ang * curl)
     for nm, ang in (("親指１", 15), ("親指２", 30)):
         upd()
         bb = pb[nm + side]
@@ -379,6 +407,43 @@ def pose_puke(f, n):
         ik(side, tgt, wpos("腕" + side) + Vector((dx * 4, -FRONT_Y * 2, 2)))
 
 
+def pose_counter(f, n):
+    """De frente, mãos apoiadas no balcão (camada FRONT); clip["drop"] = [[q, 0..1]] abaixa a cabeça até o balcão."""
+    d = track(clip.get("drop", [[0, 0]]), f)[0]
+    rot("上半身", FWD, 14 + 30 * d)
+    rot("上半身2", FWD, 10 + 30 * d)
+    rot("頭", FWD, -16 + 55 * d)
+    upd()
+    for side, (hx, hy) in zip((".L", ".R"), clip.get("hands_px", [[1315, 950], [665, 950]])):
+        tgt = px_to_world(hx, hy - 40, wpos("上半身").y + FRONT_Y * 2)
+        sg = 1 if side == ".L" else -1
+        ik(side, tgt, wpos("腕" + side) + Vector((sg * 4, -FRONT_Y * 2, 1)))
+        upd()
+        grip(side, Vector((0, FRONT_Y * 0.7, -0.7)), Vector((0, 0, -1)), curl=0.35)   # palma no balcão, dedos para a câmera
+
+
+def pose_chin(f, n):
+    """Debruçada no balcão com o queixo apoiado no punho esquerdo (lado direito da tela); a direita solta no balcão.
+    clip["chin"] = {"flat_px": [x, y], "roll": graus, "pitch": graus, "lean": graus}"""
+    o = clip.get("chin", {})
+    lean = o.get("lean", 24)
+    rot("上半身", FWD, lean * 0.5)
+    rot("上半身2", FWD, lean * 0.5)
+    rot("頭", AXES["roll"], o.get("roll", -10))
+    rot("頭", FWD, o.get("pitch", 4))
+    upd()
+    mouth, hsz = face_ref()
+    wrist = mouth + Vector((0.55 * hsz, FRONT_Y * 0.9 * hsz, -1.55 * hsz))      # punho logo abaixo do queixo, na frente
+    two_bone(".L", wrist, wpos("腕.L") + Vector((4, FRONT_Y * 2, -6)))
+    upd()
+    grip(".L", Vector((-0.45, -FRONT_Y * 0.25, 1)), Vector((-1, FRONT_Y * 0.3, 0)), curl=1.0)
+    fx, fy = o.get("flat_px", [760, 880])
+    tgt = px_to_world(fx, fy, wpos("上半身").y + FRONT_Y * 2)
+    two_bone(".R", tgt, wpos("腕.R") + Vector((-5, FRONT_Y * 1, -3)))
+    upd()
+    grip(".R", Vector((0.5, FRONT_Y * 0.6, -0.5)), Vector((0, 0, -1)), curl=0.3)
+
+
 def pose_sleep(f, n):
     """Debruçada no balcão, dormindo (reaproveita o fim da pose de vômito)."""
     pose_puke(20, n)
@@ -447,7 +512,7 @@ def pose_keys(f, n):
         glass.location = pos
 
 
-POSES = {"idle": pose_idle, "drink": pose_drink, "puke_lean": pose_puke, "sleep": pose_sleep, "keys": pose_keys}
+POSES = {"idle": pose_idle, "drink": pose_drink, "puke_lean": pose_puke, "sleep": pose_sleep, "keys": pose_keys, "counter": pose_counter, "chin": pose_chin}
 
 # ---------------------------------------------------------------- câmera (pose base = idle, quadro 0)
 reset_pose()
@@ -496,6 +561,19 @@ sc.render.film_transparent = True
 sc.render.image_settings.file_format = "PNG"
 sc.render.image_settings.color_mode = "RGBA"
 sc.view_settings.view_transform = "Standard"
+if STYLE in ("C", "D"):                  # linhas internas (dobras e contornos de material), como traço de desenho
+    sc.render.use_freestyle = True
+    sc.render.line_thickness_mode = "ABSOLUTE"
+    sc.render.line_thickness = 2.2 * sc.render.resolution_x / 2560
+    ls = sc.view_layers[0].freestyle_settings.linesets[0] if sc.view_layers[0].freestyle_settings.linesets else sc.view_layers[0].freestyle_settings.linesets.new("L")
+    ls.select_by_visibility = True
+    ls.select_silhouette = False; ls.select_border = False
+    ls.select_crease = STYLE == "C"; ls.select_material_boundary = True
+    sc.view_layers[0].freestyle_settings.crease_angle = math.radians(125)
+    if ls.linestyle is None:
+        ls.linestyle = bpy.data.linestyles.new("Traço")
+    ls.linestyle.color = OUTLINE
+    ls.linestyle.thickness = 1.0
 
 # ---------------------------------------------------------------- clipe
 is_flip = clip["type"] == "flipbook"
@@ -587,9 +665,12 @@ def render_front(path):
     for i, s in enumerate(mesh.material_slots):
         if s.material.name not in (HAND_MAT, "Outline"):
             s.material = holdout
-    sol.vertex_group, sol.thickness_vertex_group = "hands", 0.0
+    sol.vertex_group, sol.thickness_vertex_group = "hands", -0.5   # negativo: o contorno do resto do corpo fica escondido dentro dele
+    _fs = sc.render.use_freestyle
+    sc.render.use_freestyle = False          # as linhas do Freestyle ignoram o holdout: riscariam o balcão
     render_to(path)
-    sol.vertex_group = ""
+    sc.render.use_freestyle = _fs
+    sol.vertex_group, sol.thickness_vertex_group = "outline", 0.0
     for s, m in zip(mesh.material_slots, saved):
         s.material = m
 
