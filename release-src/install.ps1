@@ -34,10 +34,10 @@ function Invoke-Retoc([string[]]$a) {
     if ($LASTEXITCODE -ne 0) { $out | Select-Object -Last 15 | Write-Host; throw "retoc falhou: $($a[0])" }
 }
 
-Write-Host "== Mod Teto: instalação" -ForegroundColor Cyan
+Write-Host "== Mod Teto: instalação / install" -ForegroundColor Cyan
 if (-not $GameDir) { $GameDir = Find-Game }
 if (-not $GameDir -or -not (Test-Path $GameDir)) {
-    Write-Host "Não achei o jogo na Steam. Rode assim, com o caminho da pasta do jogo:"
+    Write-Host "Não achei o jogo na Steam. Rode assim, com o caminho da pasta do jogo: / Game not found in Steam. Run it with the game folder:"
     Write-Host '  instalar.bat "D:\SteamLibrary\steamapps\common\PUKEY_GODDESS_SHOT_TRICK"'
     exit 1
 }
@@ -49,7 +49,7 @@ $acf = Join-Path (Split-Path (Split-Path $GameDir)) "appmanifest_4150720.acf"
 if (Test-Path $acf) {
     $m = [regex]::Match((Get-Content $acf -Raw), '"buildid"\s+"(\d+)"')
     if ($m.Success -and $m.Groups[1].Value -ne $cfg.game_build) {
-        Write-Host "Aviso: o jogo está na versão $($m.Groups[1].Value); o mod foi feito na $($cfg.game_build). Vou tentar e conferir byte a byte." -ForegroundColor Yellow
+        Write-Host "Aviso: o jogo está na versão $($m.Groups[1].Value); o mod foi feito na $($cfg.game_build). Vou tentar e conferir byte a byte. / Warning: game build differs from the one the mod was made for; trying anyway." -ForegroundColor Yellow
     }
 }
 
@@ -57,14 +57,14 @@ $work = Join-Path $env:TEMP ("tetomod_" + [guid]::NewGuid().ToString("N").Substr
 New-Item -ItemType Directory -Force $work | Out-Null
 try {
     $wanted = @($cfg.patches | ForEach-Object { $_.package })
-    Write-Host "1/4 lendo $($wanted.Count) assets da sua cópia do jogo..."
+    Write-Host "1/4 lendo $($wanted.Count) assets da sua cópia do jogo... / reading assets from your game"
     $legacy = Join-Path $work "legacy"
     $a = @("to-legacy", "--version", $cfg.retoc_version)
     foreach ($w in $wanted) { $a += @("-f", $w) }
     Invoke-Retoc ($a + @($paks, $legacy))
     Get-ChildItem $legacy -Recurse -File | Where-Object { $wanted -notcontains $_.BaseName } | Remove-Item -Force
 
-    Write-Host "2/4 montando o container $name..."
+    Write-Host "2/4 montando o container $name... / building container"
     New-Item -ItemType Directory -Force (Join-Path $work "tmp") | Out-Null
     Invoke-Retoc @("to-zen", "--version", $cfg.retoc_version, $legacy, (Join-Path $work "tmp\$name.utoc"))
     $raw = Join-Path $work "raw"
@@ -72,7 +72,7 @@ try {
     $manifest = Get-Content (Join-Path $raw "manifest.json") -Raw | ConvertFrom-Json
     $present = @($manifest.chunk_paths.PSObject.Properties | ForEach-Object { $_.Name })
 
-    Write-Host "3/4 aplicando $($cfg.patches.Count) trocas (texturas e tabela da boca)..."
+    Write-Host "3/4 aplicando $($cfg.patches.Count) trocas (texturas e tabela da boca)... / applying patches"
     $sha = [System.Security.Cryptography.SHA256]::Create()
     foreach ($p in $cfg.patches) {
         if ($present -notcontains $p.cid) { throw "chunk $($p.cid) ($($p.package)) não apareceu no container" }
@@ -101,14 +101,14 @@ try {
         Remove-Item $origFile -Force
     }
 
-    Write-Host "4/4 gravando em $mods ..."
+    Write-Host "4/4 gravando em $mods ... / writing"
     $out = Join-Path $work "out"
     New-Item -ItemType Directory -Force $out | Out-Null
     Invoke-Retoc @("pack-raw", $raw, (Join-Path $out "$name.utoc"))
     New-Item -ItemType Directory -Force $mods | Out-Null
     Copy-Item (Join-Path $out "$name.utoc"), (Join-Path $out "$name.ucas"), (Join-Path $data "$name.pak") $mods -Force
     Write-Host ""
-    Write-Host "Pronto! Abra o jogo. Para remover: desinstalar.bat" -ForegroundColor Green
+    Write-Host "Pronto! Abra o jogo. Para remover: desinstalar.bat / Done! Start the game. To remove: desinstalar.bat" -ForegroundColor Green
 } finally {
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }

@@ -23,7 +23,7 @@ Write-Host "Versão mais nova:  $latest"
 
 function Get-Ver($s) { try { [version]($s + $(if ($s -notmatch "\.") { ".0" } else { "" })) } catch { [version]"0.0" } }
 if ((Get-Ver $latest) -le (Get-Ver $local)) {
-    Write-Host "Você já está na versão mais nova. Nada a fazer."
+    Write-Host "Você já está na versão mais nova. Nada a fazer. / Already up to date."
     exit 0
 }
 
@@ -55,7 +55,7 @@ try {
         Copy-Item $_.FullName $dst -Force
     }
     Write-Host ""
-    Write-Host "Atualizado para a versão $latest. Pode abrir o jogo."
+    Write-Host "Atualizado para a versão $latest. Pode abrir o jogo. / Updated to $latest."
 }
 finally {
     Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue

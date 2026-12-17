@@ -23,15 +23,15 @@ function Find-Game {
 
 if (-not $GameDir) { $GameDir = Find-Game }
 if (-not $GameDir) {
-    Write-Host 'Não achei o jogo. Rode: desinstalar.bat "caminho\da\pasta\do\jogo"'
+    Write-Host 'Não achei o jogo. Rode: desinstalar.bat "caminho\da\pasta\do\jogo" / Game not found: pass the game folder'
     exit 1
 }
 $mods = Join-Path $GameDir "PUKEY_GODDESS_SHOT_TRICK\Content\Paks\~mods"
 $files = @(Get-ChildItem $mods -Filter "zTeto_P.*" -ErrorAction SilentlyContinue)
 if ($files.Count -eq 0) {
-    Write-Host "O mod não está instalado em $mods"
+    Write-Host "O mod não está instalado em $mods / Mod is not installed"
     exit 0
 }
 $files | ForEach-Object { Write-Host "apagando $($_.Name)"; Remove-Item $_.FullName -Force }
 if (-not (Get-ChildItem $mods -Force)) { Remove-Item $mods -Force }
-Write-Host "Mod removido. O jogo volta ao original." -ForegroundColor Green
+Write-Host "Mod removido. O jogo volta ao original. / Mod removed." -ForegroundColor Green

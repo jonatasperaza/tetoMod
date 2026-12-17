@@ -155,7 +155,8 @@ def clip_cost(c):
 def render_all(clips, manifest_path, pc_jobs, casa_jobs):
     """Fila única: o PC pega do maior para o menor, o servidor do menor para o maior."""
     import collections
-    todo = [c for c in clips if not (RESUME and render_is_fresh(c, os.path.join(BUILD, "frames", c["name"]), manifest_path))]
+    ia = set(ia_video_clips())
+    todo = [c for c in clips if c["name"] not in ia and not (RESUME and render_is_fresh(c, os.path.join(BUILD, "frames", c["name"]), manifest_path))]
     for c in clips:
         if c not in todo:
             print(f"  {c['name']}: já renderizado (retomada)", flush=True)
@@ -208,8 +209,8 @@ IGPU_SLOTS = threading.Semaphore(0)
 
 def render(clip, manifest_path):
     out = os.path.join(BUILD, "frames", clip["name"])
-    if RESUME and render_is_fresh(clip, out, manifest_path):
-        print(f"  {clip['name']}: já renderizado (retomada)", flush=True)
+    if clip["name"] in ia_video_clips() or (RESUME and render_is_fresh(clip, out, manifest_path)):
+        print(f"  {clip['name']}: já renderizado (retomada/IA)", flush=True)
         return out
     for tent in range(3):                     # o driver de vídeo às vezes derruba um Blender em paralelo: tenta de novo
         shutil.rmtree(out, ignore_errors=True)
@@ -324,6 +325,12 @@ def encode_video(clip):
 
 
 # ------------------------------------------------------------------ texturas
+def ia_video_clips():
+    """Clipes cujo vídeo veio de IA (build/ia/video/clipes.txt, um nome por linha)."""
+    p = os.path.join(BUILD, "ia", "video", "clipes.txt")
+    return [l.strip() for l in open(p, encoding="utf-8") if l.strip()] if os.path.exists(p) else []
+
+
 def texture_jobs(clips, manifest):
     """Lista (pacote_do_jogo, png_novo). Inclui as 25 bocas transparentes."""
     jobs = []
@@ -374,6 +381,8 @@ def texture_jobs(clips, manifest):
                 jobs.append((line, None))       # None = PNG transparente do tamanho original
             elif mode == "diagnostic":
                 jobs.append((line, "DIAG"))     # faixas de cor/alfa para descobrir o blend do material
+            elif any(name.startswith("T_FamMouth_" + c[len("T_FAM_"):] + "_") for c in ia_video_clips()):
+                jobs.append((line, None))       # clipe com vídeo de IA: a boca 3D não combina com o desenho
             else:                               # "teto": bocas A1/A2 renderizadas da Teto
                 jobs.append((line, os.path.join(BUILD, "mouth", "sprites", name + ".png")))
     return jobs

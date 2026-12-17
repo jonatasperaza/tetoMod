@@ -28,7 +28,7 @@ DESINSTALAR
 COMO FUNCIONA
   Este pacote não contém nenhum arquivo do jogo. O instalador lê os arquivos da SUA cópia do jogo,
   troca só os pixels e alguns números (posição da boca) e grava o mod na pasta ~mods.
-  Feito para a versão 27263398 do jogo. Se o jogo atualizar, rode o instalador de novo.
+  Feito para a versão 27430232 do jogo. Se o jogo atualizar, rode o instalador de novo.
 
 O QUE AINDA É DA FAM NESTA VERSÃO (de propósito)
   Pukey Kiss, a arte especial 030 e a miniatura dela, e a abertura animada
@@ -37,7 +37,7 @@ O QUE AINDA É DA FAM NESTA VERSÃO (de propósito)
 CRÉDITOS
   Kasane Teto © TWINDRILL
   Modelo: "Kasane Teto PSP (With Bones)" por zHairezt (Sketchfab, CC BY 4.0)
-  Ilustrações 2D: geradas com IA (Google Gemini) a partir do modelo acima.
+  Ilustrações 2D e alguns vídeos (idles 01-03 e bebida 01): gerados com IA (Google Gemini/Veo) a partir do modelo acima.
   Jogo: PUKEY GODDESS SHOT TRICK © WHO YOU / Alliance Arts. Mod não oficial, sem ligação com os autores.
   retoc (MIT, Truman Kilen e Archengius) — ver tools/retoc-LICENSE.txt
   Mod pessoal, gratuito e não comercial.
