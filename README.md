@@ -1,6 +1,6 @@
 # Mod Teto para PUKEY GODDESS SHOT TRICK
 
-Mod **não oficial, pessoal e gratuito** que troca a demônia Femme (Fam) pela Kasane Teto em 52 vídeos (idle, brinde, bebida, vômito, sugestão, vitória, resultado), nos flipbooks de vômito e fim de rodada, nas ilustrações de corpo inteiro do salão e na boca dos diálogos, com traço preto estilo desenho.
+Mod **não oficial, pessoal e gratuito** que troca a demônia Femme (Fam) pela Kasane Teto em 58 vídeos (partida, eventos e artes de final), nos flipbooks, nas ilustrações do salão, nos cut-ins dos truques, nas miniaturas da galeria de finais e na boca dos diálogos, com traço preto estilo desenho.
 
 ## Instalar (jogadores)
 
@@ -19,7 +19,7 @@ O pacote **não contém arquivos do jogo**: o instalador lê a sua cópia do jog
 - `tools-src/pipeline/make_release.py` gera o pacote para jogadores, sem nenhum dado do jogo.
 - Documentação de cada fase em `docs/`.
 
-Fica com a personagem original de propósito: o truque Pukey Kiss e a arte especial 030. Vozes e textos são os originais.
+Fica com a personagem original de propósito: o truque Pukey Kiss, a arte especial 030 e a miniatura dela, e a abertura animada (música e créditos originais). Vozes e textos são os originais.
 
 ## Créditos
 

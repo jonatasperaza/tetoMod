@@ -2,46 +2,27 @@
 
 Levantamento de 2026-12-17, feito a partir da lista de arquivos do jogo (`extracted/filelist.txt`), comparada com `pipeline/manifest.json`.
 
-## Situação (v0.6)
+## Situação (v0.7)
 
-| Grupo | Feito | Total | Observação |
-|---|---|---|---|
-| Vídeos da Fam (`Movie/Fam`) | 52 | 54 | Faltam `PUKE_A_06` (silhuetas abstratas) e `RULE_CUTIN` (rabiscos, sem a Fam). Os dois ficam de fora de propósito |
-| Flipbooks de vômito e brinde (`PUKE_A_01`, `PUKE_A_02`, `CHEERS_A`, `STANDBY_C_02`) | 4 | 4 | |
-| Ilustrações do salão (`STAND1`/`STAND2`) | 2 | 2 | |
-| Boca dos diálogos (24 sprites + `DA_FamMouthTable`) | 25 | 25 | |
-| Flipbooks de resultado (`RESULT_A_TYPEA/B/C_01`) | 3 | 3 | pose "queixo na mão" |
-| Flipbook de vitória (`WIN_A_TYPEA`) | 1 | 1 | avança com a mão em garra até o close |
-| Cut-ins dos truques (`T_FAM_TRICK`) | 0 | 73 texturas | |
-| Vídeos de evento com a Fam | 0 | 6 | |
-| Interface (abertura, faixa do diálogo, miniaturas dos finais) | 0 | ~14 | |
+Auditoria automática (`python -I tools-src/pipeline/audit.py`, depois de um build): **222 itens trocados, 15 ficam de propósito, 0 faltando.**
 
-## Lista do que falta (por prioridade)
+| Grupo | Feito | Observação |
+|---|---|---|
+| Vídeos da Fam (`Movie/Fam`) | 52 de 54 | `PUKE_A_06` e `RULE_CUTIN` não mostram a Fam |
+| Flipbooks (vômito, brinde, resultado, vitória, balcão) | todos | inclui o quadro 2K do evento 010 |
+| Ilustrações do salão (`STAND1`/`STAND2`) | 2 de 2 | |
+| Boca dos diálogos (24 sprites + tabela) | 25 de 25 | |
+| Cut-ins dos truques (`T_FAM_TRICK`) | 70 de 70 | 3 quadros vazios ficam como estão; arte da Teto recortada na moldura original (`tricks.py`) |
+| Vídeos de evento (`T_EVENT_010_090`, `T_PRERENDER_PUKEY*`, `T_SPECIALART_000/010/020`) | 6 de 6 | áudio original é mudo; geramos silêncio |
+| Miniaturas dos finais | 7 de 8 com a Fam | `T_ENDING_060` fica (arte com sangue) |
 
-### Aparece em toda partida
-1–3. ~~Resultado e vitória~~: feitos na v0.5.
-4. ~~`T_FAM_PUKE_A_02_BACK_0009_2K`~~: feito na v0.6 (render do quadro 9 ampliado para 2560×1440).
+### Fica com a Fam de propósito
+- `T_PLAYER_PUKEYKISS_A` (regra 3), `T_SPECIALART_030` e a miniatura `T_ENDING_060` (cena com sangue).
+- Abertura `T_PRERENDER_OP_EN/JP/SC` (40 s, música e créditos da equipe original: a música não pode ir no pacote).
+- Vozes, textos, nome "Femme", efeitos sonoros, LUTs de cor, vagalumes e lógica de jogo.
 
-### Aparece nos truques (cut-ins)
-5. **`T_FAM_TRICK/*`** (73 texturas de 1280×720): molduras rasgadas com closes de terror da Fam (garra, boca com dentes, olho). Cada truque tem 3 ou 4 quadros, e algumas texturas são só a moldura (essas ficam como estão). Caminhos possíveis:
-   - (a) renderizar closes da Teto (mão, boca aberta, olho) no estilo novo e recortar na moldura original. São cerca de 40 texturas com personagem, perto de 4 a 6 h;
-   - (b) deixar como está: são closes estilizados de 1 a 2 segundos, e quase não dá para reconhecer a Fam.
-
-### Eventos e história
-6. **`Movie/Event/T_EVENT_010_090`** (1 s): close da Fam rindo ("É isso aíii!"). Render de close da Teto rindo. Cerca de 1 h.
-7. **`T_PRERENDER_PUKEY` e `T_PRERENDER_PUKEY_CORRIDO`** (4 s cada): apresentação dramática da Fam, com câmera e luz rosa. Cerca de 2 a 3 h cada, porque têm movimento de câmera e cenário.
-8. **`T_SPECIALART_000`, `010` e `020`** (6 a 10 s): ilustrações animadas escuras, de final. Precisam de uma ilustração 2D nova; render 3D não chega perto. Ou ficam como estão.
-9. **`T_SPECIALART_030`** e **`T_PLAYER_PUKEYKISS_A`**: **ficam com a Fam** por decisão (regra 3).
-
-### Interface
-10. **`UI/Ending/Thumbnail/T_ENDING_000…100`** (11 miniaturas da galeria de finais): várias mostram a Fam. Seriam 11 artes novas. Baixa prioridade.
-11. **Tela de abertura** (`MT_Boot_Fam` e `MI_Boot_Fam_ChromaKey`): material com chroma key. Falta descobrir qual vídeo ou textura ele usa.
-12. **`Bacchus_GUI_01_DaialogueBASE-02_Fam_Obi`** e **`fam_serif_Wait_icon`**: a faixa do diálogo e o ícone de espera. Conferir se mostram a Fam ou só um ornamento.
-
-### Fora do escopo (decidido)
-- Nome "Femme" nos textos, vozes e efeitos sonoros (`FamPunch`, as portas): ficam originais.
-- LUTs de cor (`T_LevelLook_LUT_*_Fam`), vagalumes (`NS_Firefly_Fam`) e líquido do tabuleiro: são clima da cena, não a personagem.
-- Lógica de jogo (`DA_FamSkillItem_*`, `GA_FamSkillEffect_*`): não se mexe.
+### Falta antes da 1.0
+- **Teste no jogo** dos cut-ins dos truques (proporção 16:9 das texturas quadradas), dos vídeos de evento e das miniaturas.
 
 ## Trocar por outra personagem: o que é preciso
 

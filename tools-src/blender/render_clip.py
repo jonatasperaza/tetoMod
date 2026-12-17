@@ -303,6 +303,24 @@ def make_glass():
     bpy.ops.object.mode_set(mode="POSE")
 
 
+card = None
+
+
+def make_card(w, h):
+    """Carta vermelha brilhante (cut-in do truque CARD), segurada entre as duas mãos."""
+    global card
+    bpy.ops.object.mode_set(mode="OBJECT")
+    bpy.ops.mesh.primitive_cube_add(size=1)
+    card = bpy.context.active_object
+    card.scale = (w, 0.03, h)
+    card.data.materials.append(toon_material(bpy.data.materials.new("Card"), color=(0.95, 0.12, 0.22, 1.0)))
+    card.data.materials.append(outline_mat)
+    sm = card.modifiers.new("Outline", "SOLIDIFY")
+    sm.thickness, sm.offset, sm.use_flip_normals, sm.use_rim, sm.material_offset = 0.04, 1, True, False, 1
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="POSE")
+
+
 def hand_frame(side):
     """Direção dos dedos, normal da palma e lado do polegar (espaço do armature), lidos dos bones."""
     upd()
@@ -506,6 +524,10 @@ def pose_keys(f, n):
             grip(side, Vector((sg * 0.25, 0, 1)), Vector((0, FRONT_Y, 0)), curl=0.6)
         else:
             aim("手首" + side, Vector((sg * 0.15, FRONT_Y * 0.35, 1.0)))
+    if card is not None:                           # carta entre os pulsos, um pouco à frente
+        upd()
+        mid = (pb["手首.R"].head + pb["手首.L"].head) / 2
+        card.location = arm.matrix_world @ mid + Vector((0, FRONT_Y * 0.35 * hsz, 0.35 * hsz))
     g = K.get("glass")
     if glass and g:
         side = g["hand"]
@@ -592,6 +614,9 @@ if STYLE in ("C", "D"):                  # linhas internas (dobras e contornos d
 is_flip = clip["type"] == "flipbook"
 W, H = (FW, FH) if is_flip else (VW, VH)
 sc.render.resolution_x, sc.render.resolution_y = W, H
+if clip["type"] == "video" and clip.get("size"):   # vídeo de evento com outro tamanho (largura do mundo igual)
+    W, H = clip["size"]
+    sc.render.resolution_x, sc.render.resolution_y = W, H
 if clip["type"] == "still":            # ilustração fixa de corpo inteiro: tamanho próprio, Teto encaixada de fit[0] a fit[1] px na vertical
     W, H = clip["size"]
     sc.render.resolution_x, sc.render.resolution_y = W, H
@@ -612,6 +637,9 @@ pose_fn = POSES[clip["pose"]]
 n = clip["frames"]
 if clip["pose"] == "drink" or clip.get("keys", {}).get("glass"):
     make_glass()
+if clip.get("keys", {}).get("card"):
+    _hsz = face_ref()[1]
+    make_card(clip["keys"]["card"]["w"] * _hsz, clip["keys"]["card"]["h"] * _hsz)
 
 if clip.get("anchor"):                 # vira a Teto de lado e posiciona o bone âncora no pixel pedido
     if clip["pose"] in ("puke_lean", "sleep"):

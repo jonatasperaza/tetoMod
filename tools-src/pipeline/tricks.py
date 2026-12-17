@@ -62,7 +62,8 @@ def compose(orig_png, kinds, arts):
         src = arts[kind]
         # recorte da arte com a proporção do painel (centro), depois estica para a caixa
         sh, sw = src.shape[:2]
-        r = w / h
+        disp = (16 / 9) / (o.shape[1] / o.shape[0])    # a textura é mostrada em 16:9 (as quadradas ficam esticadas)
+        r = w * disp / h
         if sw / sh > r:
             cw = int(sh * r); cx = (sw - cw) // 2; crop = src[:, cx:cx + cw]
         else:

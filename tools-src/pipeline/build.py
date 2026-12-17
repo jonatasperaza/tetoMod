@@ -244,6 +244,24 @@ def event_bg(size, spec, i):
     return np.dstack([rgb, np.full((h, w), 255, np.uint8)])
 
 
+def still_post(clip, src):
+    im = Image.open(src).convert("RGBA")
+    if clip.get("fx") == "gray":
+        g = np.asarray(im.convert("L"), np.float32)
+        g = np.clip((g - 128) * clip.get("contrast", 1.3) + 128, 0, 255).astype(np.uint8)
+        im = Image.merge("RGBA", (Image.fromarray(g),) * 3 + (im.split()[3],))
+    if clip.get("bg"):
+        bg = Image.fromarray(event_bg(im.size, clip["bg"], 0), "RGBA")
+        if clip.get("fx") == "gray":
+            bg = Image.merge("RGBA", (bg.convert("L"),) * 3 + (bg.split()[3],))
+        bg.alpha_composite(im)
+        im = bg
+    dst = os.path.join(BUILD, "stills", clip["name"] + ".png")
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    im.save(dst)
+    return dst
+
+
 def encode_video(clip):
     frames = sorted(glob.glob(os.path.join(BUILD, "frames", clip["name"], "*.png")))
     orig = os.path.join(EXTRACTED, clip["target"])
@@ -301,7 +319,10 @@ def texture_jobs(clips, manifest):
         if clip["type"] == "still" and not clip.get("texture"):   # arte intermediária (ex.: cut-ins dos truques)
             continue
         if clip["type"] == "still":     # uma textura: o quadro 0 do render
-            jobs.append((clip["texture"], os.path.join(BUILD, "frames", clip["name"], "0000.png")))
+            src = os.path.join(BUILD, "frames", clip["name"], "0000.png")
+            if clip.get("bg") or clip.get("fx"):   # miniatura: fundo próprio e/ou tons de cinza
+                src = still_post(clip, src)
+            jobs.append((clip["texture"], src))
             continue
         if clip["type"] != "flipbook":
             continue
