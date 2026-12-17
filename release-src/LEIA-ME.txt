@@ -13,6 +13,11 @@ INSTALAR
   Se o jogo não estiver na biblioteca padrão da Steam e o instalador não achar:
      instalar.bat "D:\SteamLibrary\steamapps\common\PUKEY_GODDESS_SHOT_TRICK"
 
+ATUALIZAR
+  Feche o jogo e dê dois cliques em atualizar.bat. Ele procura a versão mais nova no GitHub
+  (github.com/jonatasperaza/tetoMod), baixa, instala e atualiza esta pasta. Se já estiver na
+  mais nova, não faz nada.
+
 DESINSTALAR
   Dê dois cliques em desinstalar.bat. Ele apaga só a pasta Content\Paks\~mods\zTeto_P.*
   (Também dá para usar "Verificar integridade dos arquivos" na Steam, mas não é necessário.)
@@ -23,7 +28,7 @@ COMO FUNCIONA
   Feito para a versão 27263398 do jogo. Se o jogo atualizar, rode o instalador de novo.
 
 O QUE AINDA É DA FAM NESTA VERSÃO
-  Cut-ins dos truques, closes de evento e miniaturas dos finais. Pukey Kiss e a arte
+  Cut-ins dos truques, vídeos de evento e miniaturas dos finais. Pukey Kiss e a arte
   especial 030 ficam com a Fam de propósito. Vozes e textos são os originais.
 
 CRÉDITOS

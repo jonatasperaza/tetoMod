@@ -335,18 +335,22 @@ def grip(side, fdir, palm, curl=1.0):
             d = (bb.tail - bb.head).normalized()
             _, pn, _ = hand_frame(side)
             rot(nm, d.cross(pn), ang * curl)
-    for nm, ang in (("親指１", 15), ("親指２", 30)):
+    t1, t2, tw = (float(v) for v in os.environ.get("TH", "15,30,0").split(","))
+    for nm, ang in (("親指１", t1), ("親指２", t2)):
         upd()
         bb = pb[nm + side]
         d = (bb.tail - bb.head).normalized()
-        _, pn, _ = hand_frame(side)
-        rot(nm + side, d.cross(pn), ang)
+        cf, pn, _ = hand_frame(side)
+        rot(nm + side, d.cross(pn), ang * curl)
+        if tw:                                   # gira o polegar em volta dos dedos (para cima do copo)
+            rot(nm + side, cf, tw * curl)
 
 
 # mão segurando o copo: dedos para dentro do corpo, dorso para a câmera, polegar para cima
 HOLD_X, HOLD_Z, HOLD_D = (float(v) for v in os.environ.get("HOLDP", "2.3,-2.6,1.6").split(","))
+GSIGN = float(os.environ.get("GSIGN", "1"))   # sentido da inclinação do copo ao beber (no plano da tela)
 HOLD_F = lambda sg: Vector((-sg, FRONT_Y * float(os.environ.get("HF", "0.25")), 0.0))
-HOLD_N = lambda sg: Vector((0, -FRONT_Y, 0))
+HOLD_N = lambda sg: Vector((sg * float(os.environ.get("HNX", "0")), FRONT_Y * float(os.environ.get("HNY", "1")), float(os.environ.get("HNZ", "0"))))
 
 
 def glass_in_hand(side):
@@ -357,7 +361,7 @@ def glass_in_hand(side):
     base = (pb["人指１" + side].head + pb["小指１" + side].head) / 2
     f, _, _ = hand_frame(side)
     c = (base + f * float(os.environ.get("GF", "-0.10")) + pn * float(os.environ.get("GN", "0.25"))
-         + Vector((0, 0, float(os.environ.get("GZ", "0.58")))))
+         + Vector((0, 0, float(os.environ.get("GZ", "0.25")))))
     if os.environ.get("GDBG"):
         print("GDBG f", tuple(round(x, 2) for x in f), "pn", tuple(round(x, 2) for x in pn),
               "wrist", tuple(round(x, 2) for x in pb["手首" + side].head), "base", tuple(round(x, 2) for x in base),
@@ -393,7 +397,7 @@ def pose_drink(f, n):
         lips = mouth + Vector((-0.1 * hsz, FRONT_Y * 0.35 * hsz, -0.05 * hsz))
         held = glass_in_hand(".R")
         glass.location = held.lerp(lips, smooth(0.6, 1.0, lift) * 0.85)
-        glass.rotation_euler = (math.radians(35 * tilt * -FRONT_Y), 0, 0)
+        glass.rotation_euler = (0, math.radians(55 * tilt * GSIGN), 0)
 
 
 def pose_puke(f, n):
@@ -507,6 +511,13 @@ def pose_keys(f, n):
         side = g["hand"]
         pos = glass_in_hand(side)
         glass.rotation_euler = (0, 0, 0)
+        hp = K.get("bones", {}).get("頭", {}).get("pitch")
+        tilt = g["tilt"] if "tilt" in g else None
+        if tilt is not None:
+            glass.rotation_euler = (0, math.radians(track(tilt, f)[0] * GSIGN * (1 if side == ".R" else -1)), 0)
+        elif hp:                                   # bebendo: a cabeça inclina para trás, o copo vira para a boca
+            back = max(0.0, -track(hp, f)[0])
+            glass.rotation_euler = (0, math.radians(min(55.0, back * 2.0) * GSIGN * (1 if side == ".R" else -1)), 0)
         if "fly" in g:                       # copo jogado para cima: [[q, dx, dz, giro], ...] a partir da mão
             dx, dz, spin = track(g["fly"], f)
             pos = pos + Vector((dx * hsz, 0, dz * hsz))
@@ -720,7 +731,7 @@ if MOUTH_JSON:
         print("MOUTH SPRITES OK", sdir)
     sys.exit(0)
 
-frames = [x - 1 for x in clip["textures"]["frames"]] if is_flip else list(range(n))
+frames = sorted({x - 1 for x in clip["textures"]["frames"]} | {e["frame"] - 1 for e in clip["textures"].get("extra", [])}) if is_flip else list(range(n))
 if only is not None:
     frames = [f for f in frames if f in only] or only
 os.makedirs(outdir, exist_ok=True)

@@ -87,7 +87,7 @@ def main():
     if missing:
         raise SystemExit(f"faltam no pacote: {sorted(missing)}")
 
-    json.dump({"name": NAME, "game_build": "27263398", "retoc_version": "UE5_7", "patches": patches},
+    json.dump({"name": NAME, "version": ver, "game_build": "27263398", "retoc_version": "UE5_7", "patches": patches},
               open(os.path.join(dist, "data", "patches.json"), "w", encoding="utf-8"), indent=1)
     shutil.copy(os.path.join(BUILD, "out", NAME + ".pak"), os.path.join(dist, "data", NAME + ".pak"))
     shutil.copy(RETOC, os.path.join(dist, "tools", "retoc.exe"))

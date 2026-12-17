@@ -8,7 +8,7 @@ Mod **não oficial, pessoal e gratuito** que troca a demônia Femme (Fam) pela K
 2. Feche o jogo e dê dois cliques em `instalar.bat` (~1 minuto).
 3. Abra o jogo.
 
-Para remover: `desinstalar.bat`. Nenhum arquivo do jogo é modificado: o mod fica só em `Content\Paks\~mods\zTeto_P.*`. Conquistas e partes online não são tocadas.
+Para atualizar depois: `atualizar.bat` (baixa e instala a versão mais nova daqui). Para remover: `desinstalar.bat`. Nenhum arquivo do jogo é modificado: o mod fica só em `Content\Paks\~mods\zTeto_P.*`. Conquistas e partes online não são tocadas.
 
 O pacote **não contém arquivos do jogo**: o instalador lê a sua cópia do jogo, troca só os pixels e a posição da boca, e grava o mod. Feito para o build 27263398 da Steam; se o jogo atualizar, rode o instalador de novo.
 

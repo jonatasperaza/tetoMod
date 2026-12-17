@@ -13,6 +13,7 @@ Nada aqui escreve na pasta do jogo.
 import argparse
 import glob
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -29,6 +30,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools-src", "texinject"))
 from inject import encode  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mouth_table  # noqa: E402
+import tricks  # noqa: E402
 
 GAME_PAKS = r"C:\Program Files (x86)\Steam\steamapps\common\PUKEY_GODDESS_SHOT_TRICK\PUKEY_GODDESS_SHOT_TRICK\Content\Paks"
 EXTRACTED = os.path.join(ROOT, "extracted", "files")
@@ -168,7 +170,12 @@ def render_all(clips, manifest_path, pc_jobs, casa_jobs):
             with lock:
                 if not q or errors:
                     return
-                c = q.pop() if where == "casa" else q.popleft()
+                if where == "casa":            # servidor sem GPU: só flipbooks e ilustrações (vídeo 1440p leva ~15 min lá)
+                    if q[-1]["type"] == "video":
+                        return
+                    c = q.pop()
+                else:
+                    c = q.popleft()
             try:
                 (render_casa if where == "casa" else lambda c: render(c, manifest_path))(c)
                 print(f"  render ok: {c['name']}", flush=True)
@@ -223,6 +230,20 @@ def render(clip, manifest_path):
 
 
 # ------------------------------------------------------------------ vídeo
+def event_bg(size, spec, i):
+    """spec: {"top": [r,g,b], "bottom": [r,g,b], "vignette": 0..1, "pulse": amplitude} -> RGBA uint8."""
+    w, h = size
+    t = np.linspace(0, 1, h, dtype=np.float32)[:, None, None]
+    top, bot = np.array(spec["top"], np.float32), np.array(spec["bottom"], np.float32)
+    rgb = np.broadcast_to(top * (1 - t) + bot * t, (h, w, 3)).copy()
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    r = np.sqrt(((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2)
+    v = 1 - spec.get("vignette", 0.5) * np.clip(r - 0.3, 0, 1)
+    pulse = 1 + spec.get("pulse", 0) * math.sin(i * 0.35)
+    rgb = np.clip(rgb * v[..., None] * pulse, 0, 255).astype(np.uint8)
+    return np.dstack([rgb, np.full((h, w), 255, np.uint8)])
+
+
 def encode_video(clip):
     frames = sorted(glob.glob(os.path.join(BUILD, "frames", clip["name"], "*.png")))
     orig = os.path.join(EXTRACTED, clip["target"])
@@ -240,18 +261,30 @@ def encode_video(clip):
             rgb = np.asarray(im.convert("RGB"), np.float32)
             rgb = rgb * (1 - amt) + rgb * np.array(tc, np.float32) * amt
             im = Image.merge("RGBA", (*Image.fromarray(rgb.clip(0, 255).astype(np.uint8)).split(), im.split()[3]))
-        im.putalpha(Image.fromarray(np.where(a >= 128, 255, 0).astype(np.uint8)))   # borda dura: sem franja verde
-        bg = Image.new("RGBA", im.size, (*GREEN, 255))
+        if clip.get("fx") == "ink":             # arte especial: cinza de alto contraste, tingida, com granulado
+            g = np.asarray(im.convert("L"), np.float32) / 255
+            g = np.clip((g - 0.35) * 1.8 + 0.35, 0, 1)
+            tc = np.array(clip.get("ink", [200, 190, 200]), np.float32)
+            rgb = g[..., None] * tc
+            rng = np.random.default_rng(i)
+            rgb = np.clip(rgb + rng.normal(0, 10, rgb.shape), 0, 255)
+            im = Image.merge("RGBA", (*Image.fromarray(rgb.astype(np.uint8)).split(), im.split()[3]))
+        if clip.get("bg") is None:
+            im.putalpha(Image.fromarray(np.where(a >= 128, 255, 0).astype(np.uint8)))   # borda dura: sem franja verde
+            bg = Image.new("RGBA", im.size, (*GREEN, 255))
+        else:                                   # vídeo de evento: fundo próprio (gradiente vertical + vinheta)
+            bg = Image.fromarray(event_bg(im.size, clip["bg"], i), "RGBA")
         bg.alpha_composite(im)
         bg.convert("RGB").save(os.path.join(green, f"{i:04d}.png"), compress_level=1)
     dst = os.path.join(BUILD, "stage", NAME, clip["target"])
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     # mesmo formato do original: H.264 Main yuv420p 24 fps + faixa AAC 48 kHz estéreo silenciosa,
     # gerada aqui (não copiada do jogo: o pacote só leva conteúdo nosso)
-    run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-framerate", "24", "-i", os.path.join(green, "%04d.png"),
+    fps = str(clip.get("fps", 24))
+    run([FFMPEG, "-hide_banner", "-loglevel", "error", "-y", "-framerate", fps, "-i", os.path.join(green, "%04d.png"),
          "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-map", "0:v:0", "-map", "1:a:0",
          "-c:v", "libx264", "-profile:v", "main", "-pix_fmt", "yuv420p",
-         "-r", "24", "-b:v", "5M", "-maxrate", "8M", "-bufsize", "10M", "-c:a", "aac", "-b:a", "128k", "-shortest",
+         "-r", fps, "-b:v", "5M", "-maxrate", "8M", "-bufsize", "10M", "-c:a", "aac", "-b:a", "128k", "-shortest",
          "-movflags", "+faststart", dst])
     n_new = frame_count(dst)
     if n_new != clip["frames"]:
@@ -265,6 +298,8 @@ def texture_jobs(clips, manifest):
     jobs = []
     game = {l.strip() for l in open(os.path.join(ROOT, "extracted", "filelist.txt"), encoding="utf-8")}
     for clip in clips:
+        if clip["type"] == "still" and not clip.get("texture"):   # arte intermediária (ex.: cut-ins dos truques)
+            continue
         if clip["type"] == "still":     # uma textura: o quadro 0 do render
             jobs.append((clip["texture"], os.path.join(BUILD, "frames", clip["name"], "0000.png")))
             continue
@@ -280,6 +315,12 @@ def texture_jobs(clips, manifest):
                 if layer == "FRONT" and pkg not in game:      # alguns quadros do jogo não têm camada FRONT
                     continue
                 jobs.append((pkg, os.path.join(BUILD, "frames", clip["name"], layer, f"{n:04d}.png")))
+        for e in t.get("extra", []):            # cópias do mesmo quadro em outro tamanho (ex.: 2K de um evento)
+            pkg = f"{t['dir']}/{e['path'].format(prefix=t['prefix'])}.uasset"
+            jobs.append((pkg, os.path.join(BUILD, "frames", clip["name"], e.get("layer", "BACK"), f"{e['frame']:04d}.png")))
+    if manifest.get("tricks") and all(os.path.exists(os.path.join(BUILD, "frames", f"ART_TRICK_{k}", "0000.png"))
+                                      for k in tricks.BG):
+        jobs += tricks.jobs(ROOT, BUILD)        # cut-ins dos truques montados com a arte da Teto
     mode = manifest.get("mouth_sprites", "transparent")
     for line in open(os.path.join(ROOT, "extracted", "filelist.txt"), encoding="utf-8"):
         line = line.strip()
@@ -329,6 +370,8 @@ def build_textures(jobs, table=None):
             diag_sprite(info["w"], info["h"]).save(dst)
         else:
             im = Image.open(png).convert("RGBA")
+            if im.size != (info["w"], info["h"]) and abs(im.size[0] * info["h"] - im.size[1] * info["w"]) < im.size[0]:
+                im = im.resize((info["w"], info["h"]), Image.LANCZOS)     # mesma proporção (ex.: versão 2K do quadro)
             if im.size != (info["w"], info["h"]):
                 raise SystemExit(f"{name}: render {im.size} != original {(info['w'], info['h'])}")
             im.save(dst)

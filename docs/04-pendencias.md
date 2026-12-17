@@ -2,7 +2,7 @@
 
 Levantamento de 2026-12-17, feito a partir da lista de arquivos do jogo (`extracted/filelist.txt`), comparada com `pipeline/manifest.json`.
 
-## Situação (v0.5)
+## Situação (v0.6)
 
 | Grupo | Feito | Total | Observação |
 |---|---|---|---|
@@ -20,7 +20,7 @@ Levantamento de 2026-12-17, feito a partir da lista de arquivos do jogo (`extrac
 
 ### Aparece em toda partida
 1–3. ~~Resultado e vitória~~: feitos na v0.5.
-4. **`T_FAM_PUKE_A_02_BACK_0009_2K`**: uma versão 2K de um quadro, usada no evento 010. Sai do mesmo render do `PUKE_A_02`. Cerca de 15 min.
+4. ~~`T_FAM_PUKE_A_02_BACK_0009_2K`~~: feito na v0.6 (render do quadro 9 ampliado para 2560×1440).
 
 ### Aparece nos truques (cut-ins)
 5. **`T_FAM_TRICK/*`** (73 texturas de 1280×720): molduras rasgadas com closes de terror da Fam (garra, boca com dentes, olho). Cada truque tem 3 ou 4 quadros, e algumas texturas são só a moldura (essas ficam como estão). Caminhos possíveis:
