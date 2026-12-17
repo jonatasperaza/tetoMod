@@ -1,7 +1,8 @@
 MOD TETO para PUKEY GODDESS SHOT TRICK (versão de teste, não oficial)
 =====================================================================
 
-Troca a demônia Femme (Fam) pela Kasane Teto nos vídeos de idle, brinde, bebida e vômito.
+Troca a demônia Femme (Fam) pela Kasane Teto em 52 vídeos (idle, brinde, bebida, vômito, sugestão,
+vitória, resultado), nas duas ilustrações de corpo inteiro do salão e na boca dos diálogos.
 Nada online é alterado (conquistas continuam normais). Nenhum arquivo do jogo é modificado.
 
 INSTALAR
@@ -21,7 +22,7 @@ COMO FUNCIONA
   Feito para a versão 27263398 do jogo. Se o jogo atualizar, rode o instalador de novo.
 
 O QUE AINDA É DA FAM NESTA VERSÃO
-  Retratos grandes, closes, cenas com moldura, resultados e truques. Pukey Kiss e a arte
+  Closes e cenas com moldura, retratos dos truques e os flipbooks de resultado. Pukey Kiss e a arte
   especial 030 ficam com a Fam de propósito. Vozes e textos são os originais.
 
 CRÉDITOS

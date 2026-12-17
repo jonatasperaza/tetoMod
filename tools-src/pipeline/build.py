@@ -17,6 +17,7 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 
 import cv2
 import imageio_ffmpeg
@@ -32,6 +33,12 @@ import mouth_table  # noqa: E402
 GAME_PAKS = r"C:\Program Files (x86)\Steam\steamapps\common\PUKEY_GODDESS_SHOT_TRICK\PUKEY_GODDESS_SHOT_TRICK\Content\Paks"
 EXTRACTED = os.path.join(ROOT, "extracted", "files")
 BLENDER = os.path.join(ROOT, "tools", "blender", "blender.exe")
+
+# Notebook com Optimus: sem isto o Vulkan do Blender escolhe a Intel UHD integrada (lenta e com crashes no igvk64.dll).
+# Limitar o carregador do Vulkan ao driver da NVIDIA faz o EEVEE renderizar na GPU dedicada.
+_NV_ICD = sorted(glob.glob(r"C:\Windows\System32\DriverStore\FileRepository\nv*\nv-vk64.json"))
+if _NV_ICD and "VK_DRIVER_FILES" not in os.environ:
+    os.environ["VK_DRIVER_FILES"] = os.environ["VK_ICD_FILENAMES"] = _NV_ICD[-1]
 RETOC = os.path.join(ROOT, "tools", "retoc-src", "target", "release", "retoc.exe")
 REPAK = os.path.join(ROOT, "tools", "repak", "repak.exe")
 EXTRACTOR = os.path.join(ROOT, "tools-src", "Extractor", "bin", "Release", "net10.0", "Extractor.exe")
@@ -64,18 +71,48 @@ def frame_count(path):
 
 
 # ------------------------------------------------------------------ render
+RESUME = False
+
+
+def render_is_fresh(clip, out, manifest_path):
+    """Retomada: todos os quadros existem e são mais novos que o manifesto e o script de render."""
+    pngs = glob.glob(os.path.join(out, "*.png")) + glob.glob(os.path.join(out, "*", "*.png"))
+    if clip["type"] == "flipbook":
+        need = len(clip["textures"]["frames"]) * (1 if clip["textures"].get("layers") == ["BACK"] else 2)
+    else:
+        need = clip["frames"]
+    if len(pngs) != need:
+        return False
+    newest_src = max(os.path.getmtime(manifest_path), os.path.getmtime(os.path.join(ROOT, "tools-src", "blender", "render_clip.py")))
+    return min(os.path.getmtime(f) for f in pngs) > newest_src
+
+
+# GPU integrada como ajudante: --igpu-jobs N vagas rodam na Intel, o resto na NVIDIA (cada vaga puxa o próximo clipe)
+_INTEL_ICD = sorted(glob.glob(r"C:\Windows\System32\DriverStore\FileRepository\iigd*\igvk64.json"))
+IGPU_SLOTS = threading.Semaphore(0)
+
+
 def render(clip, manifest_path):
     out = os.path.join(BUILD, "frames", clip["name"])
+    if RESUME and render_is_fresh(clip, out, manifest_path):
+        print(f"  {clip['name']}: já renderizado (retomada)", flush=True)
+        return out
     for tent in range(3):                     # o driver de vídeo às vezes derruba um Blender em paralelo: tenta de novo
         shutil.rmtree(out, ignore_errors=True)
+        intel = tent == 0 and _INTEL_ICD and IGPU_SLOTS.acquire(blocking=False)   # na repetição vai sempre para a NVIDIA
+        env = {"VK_DRIVER_FILES": _INTEL_ICD[-1], "VK_ICD_FILENAMES": _INTEL_ICD[-1]} if intel else None
         try:
             run([BLENDER, "-b", "--factory-startup", "--python", os.path.join(ROOT, "tools-src", "blender", "render_clip.py"),
-                 "--", manifest_path, clip["name"], out])
+                 "--", manifest_path, clip["name"], out], env=env)
+            print(f"  {clip['name']}: {'Intel' if intel else 'NVIDIA'}", flush=True)
             return out
         except SystemExit:
             if tent == 2:
                 raise
-            print(f"  {clip['name']}: Blender caiu, tentando de novo", flush=True)
+            print(f"  {clip['name']}: Blender caiu{' na Intel' if intel else ''}, tentando de novo na NVIDIA", flush=True)
+        finally:
+            if intel:
+                IGPU_SLOTS.release()
 
 
 # ------------------------------------------------------------------ vídeo
@@ -120,6 +157,9 @@ def texture_jobs(clips, manifest):
     """Lista (pacote_do_jogo, png_novo). Inclui as 25 bocas transparentes."""
     jobs = []
     for clip in clips:
+        if clip["type"] == "still":     # uma textura: o quadro 0 do render
+            jobs.append((clip["texture"], os.path.join(BUILD, "frames", clip["name"], "0000.png")))
+            continue
         if clip["type"] != "flipbook":
             continue
         t = clip["textures"]
@@ -374,10 +414,15 @@ def mouth_table_job(manifest, manifest_path):
     table_clips = {"T_FAM_" + c["ClipName"] for c in mouth_table.load_table(ROOT)}
     default = manifest.get("mouth_default_clip", "T_FAM_STANDBY_A_TYPEA_01")
     teto = manifest.get("mouth_sprites") == "teto"
-    probes = {}
-    for c in manifest["clips"]:
-        if c["type"] == "video" and (c["name"] in table_clips or c["name"] == default):
-            probes[c["name"]] = probe_mouth(c, manifest_path, sprites=teto)
+    from concurrent.futures import ThreadPoolExecutor
+    todo = [c for c in manifest["clips"] if c["type"] == "video" and (c["name"] in table_clips or c["name"] == default)]
+    with ThreadPoolExecutor(3) as ex:          # 3 Blenders cabem nos 6 GB da RTX
+        probes = dict(zip((c["name"] for c in todo), ex.map(lambda c: probe_mouth(c, manifest_path, sprites=teto), todo)))
+    for name, pr in probes.items():       # a tabela só desloca a boca em Y: a cabeça não pode andar para o lado
+        xs = [(fr["A1"][0] + fr["A1"][2]) / 2 for fr in pr["frames"]]
+        if max(xs) - min(xs) > 4:
+            raise SystemExit(f"{name}: a boca anda {max(xs) - min(xs):.0f} px na horizontal; "
+                             "clipes da tabela da boca só podem ter movimento vertical")
     entries = mouth_table.plan(ROOT, probes, probes[default])
     if teto:
         make_mouth_sprites(entries, probes, default)
@@ -448,10 +493,17 @@ def main():
     ap.add_argument("--skip-render", action="store_true")
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--preview-only", action="store_true", help="só refaz a prévia a partir do último build")
-    ap.add_argument("--jobs", type=int, default=3, help="Blenders em paralelo no render")
+    ap.add_argument("--jobs", type=int, default=5, help="Blenders em paralelo no render")
+    ap.add_argument("--resume", action="store_true", help="pula clipes já renderizados com o manifesto e o script atuais")
+    ap.add_argument("--encode-jobs", type=int, default=8, help="encodes de vídeo em paralelo (CPU)")
+    ap.add_argument("--igpu-jobs", type=int, default=1, help="quantas dessas vagas rodam na GPU integrada")
     a = ap.parse_args()
     manifest = json.load(open(a.manifest, encoding="utf-8"))
     clips = manifest["clips"]
+    global RESUME
+    RESUME = a.resume
+    for _ in range(min(a.igpu_jobs, a.jobs - 1)):
+        IGPU_SLOTS.release()
     if a.only:
         want = a.only.split(",")
         clips = [c for c in clips if c["name"] in want]
@@ -468,10 +520,13 @@ def main():
         with ThreadPoolExecutor(a.jobs) as ex:
             for c, _ in zip(clips, ex.map(lambda c: render(c, os.path.abspath(a.manifest)), clips)):
                 print(f"  render ok: {c['name']}", flush=True)
-    for c in clips:
-        if c["type"] == "video":
-            step(f"encode {c['name']}")
-            encode_video(c)
+    vids = [c for c in clips if c["type"] == "video"]
+    if vids:                                   # cada encode usa ~2 threads: vários clipes ao mesmo tempo enchem a CPU
+        from concurrent.futures import ThreadPoolExecutor
+        step(f"encode de {len(vids)} vídeos ({a.encode_jobs} em paralelo)")
+        with ThreadPoolExecutor(a.encode_jobs) as ex:
+            for c, _ in zip(vids, ex.map(encode_video, vids)):
+                print(f"  encode ok: {c['name']}", flush=True)
     table, entries = (None, None)
     if manifest.get("mouth_sprites", "transparent") != "transparent":
         step("boca de diálogo: sonda da boca da Teto e patch da tabela")

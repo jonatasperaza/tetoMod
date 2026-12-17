@@ -1,6 +1,6 @@
 # Mod Teto para PUKEY GODDESS SHOT TRICK
 
-Mod **não oficial, pessoal e gratuito** que troca a demônia Femme (Fam) pela Kasane Teto nos vídeos de idle, brinde, bebida e vômito, com expressões e boca de diálogo.
+Mod **não oficial, pessoal e gratuito** que troca a demônia Femme (Fam) pela Kasane Teto em 52 vídeos (idle, brinde, bebida, vômito, sugestão, vitória, resultado), nas ilustrações de corpo inteiro do salão e na boca dos diálogos.
 
 ## Instalar (jogadores)
 
