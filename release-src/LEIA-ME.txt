@@ -1,0 +1,32 @@
+MOD TETO para PUKEY GODDESS SHOT TRICK (versão de teste, não oficial)
+=====================================================================
+
+Troca a demônia Femme (Fam) pela Kasane Teto nos vídeos de idle, brinde, bebida e vômito.
+Nada online é alterado (conquistas continuam normais). Nenhum arquivo do jogo é modificado.
+
+INSTALAR
+  1. Feche o jogo.
+  2. Dê dois cliques em instalar.bat (leva ~1 minuto).
+  3. Abra o jogo.
+  Se o jogo não estiver na biblioteca padrão da Steam e o instalador não achar:
+     instalar.bat "D:\SteamLibrary\steamapps\common\PUKEY_GODDESS_SHOT_TRICK"
+
+DESINSTALAR
+  Dê dois cliques em desinstalar.bat. Ele apaga só a pasta Content\Paks\~mods\zTeto_P.*
+  (Também dá para usar "Verificar integridade dos arquivos" na Steam, mas não é necessário.)
+
+COMO FUNCIONA
+  Este pacote não contém nenhum arquivo do jogo. O instalador lê os arquivos da SUA cópia do jogo,
+  troca só os pixels e alguns números (posição da boca) e grava o mod na pasta ~mods.
+  Feito para a versão 27263398 do jogo. Se o jogo atualizar, rode o instalador de novo.
+
+O QUE AINDA É DA FAM NESTA VERSÃO
+  Retratos grandes, closes, cenas com moldura, resultados e truques. Pukey Kiss e a arte
+  especial 030 ficam com a Fam de propósito. Vozes e textos são os originais.
+
+CRÉDITOS
+  Kasane Teto © TWINDRILL
+  Modelo: "Kasane Teto PSP (With Bones)" por zHairezt (Sketchfab, CC BY 4.0)
+  Jogo: PUKEY GODDESS SHOT TRICK © WHO YOU / Alliance Arts. Mod não oficial, sem ligação com os autores.
+  retoc (MIT, Truman Kilen e Archengius) — ver tools/retoc-LICENSE.txt
+  Mod pessoal, gratuito e não comercial.

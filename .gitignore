@@ -1,0 +1,26 @@
+# Assets extraídos do jogo: só para estudo, nunca versionar nem distribuir
+extracted/
+# Cópias de arquivos originais do jogo (o manifesto backup/MANIFEST.md é versionado)
+backup/*
+!backup/MANIFEST.md
+# Saída de build
+unity-bundle/Library/
+*.blend1
+
+# Ferramentas de terceiros baixadas (não versionar)
+tools/
+# Saída de build .NET
+tools-src/**/bin/
+tools-src/**/obj/
+
+# Testes de textura: contêm cabeçalhos de assets do jogo (só uso local, nunca versionar)
+mod/textest/
+mod/teste-instalar/zTetoTex_P.*
+__pycache__/
+mod/smoke_all/
+mod/trio/
+mod/tmpzen/
+mod/raw2/
+mod/trio_verify/
+build/
+dist/

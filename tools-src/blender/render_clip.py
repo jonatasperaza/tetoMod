@@ -1,0 +1,569 @@
+"""Renderiza um clipe do manifesto com a Teto (shader toon + contorno), quadro a quadro.
+
+uso: blender -b --factory-startup --python render_clip.py -- <manifest.json> <clipe> <pasta_saida> [quadros]
+  quadros (opcional): lista "0,10,20" para renderizar só esses (prévia rápida).
+
+Saída:
+  video    -> <saida>/0000.png ... (RGBA 2560x1440, fundo transparente)
+  flipbook -> <saida>/BACK/0001.png e <saida>/FRONT/0001.png (RGBA 1920x1080), um por textura do jogo.
+
+A câmera é a mesma para todos os clipes: calculada pela pose base (idle) e pela área segura do manifesto
+(linha dos olhos em framing.eye_y, topo da cabeça em framing.top_y, rosto centrado em framing.center_x).
+"""
+import json
+import math
+import os
+import sys
+
+import bpy
+from mathutils import Matrix, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+FBX = os.path.join(ROOT, "teto", "source", "Teto.fbx")
+TEXDIR = os.path.join(ROOT, "teto", "textures")
+
+argv = sys.argv[sys.argv.index("--") + 1:]
+manifest_path, clip_name, outdir = argv[:3]
+outdir = os.path.abspath(outdir)
+only = [int(x) for x in argv[3].split(",")] if len(argv) > 3 and argv[3] else None
+manifest = json.load(open(manifest_path, encoding="utf-8"))
+clip = next(c for c in manifest["clips"] if c["name"] == clip_name)
+FR = manifest["framing"]
+VW, VH = 2560, 1440       # vídeo
+FW, FH = 1920, 1080       # flipbook (mesma área do mundo, resolução menor)
+
+TEX_FOR_MAT = {
+    "Main Hair": "CRM_TE_000_hai_00.png", "Twin Drills": "CRM_TE_000_hai_00.png",
+    "Head": "CRM_TE_000_fac_00.png", "Brows": "CRM_TE_000_fac_00.png", "Eyes": "CRM_TE_000_fac_00.png",
+    "Inner Mouth": "CRM_TE_000_fac_00.png", "Teeth": "CRM_TE_000_fac_00.png",
+    "Body 1": "CRM_TE_000_bod_00.png", "Body 2": "CRM_TE_000_bod_00.png", "Body 3": "CRM_TE_000_bod_00.png",
+    "Normal Hands": "CRM_TE_000_bod_00.png",
+}
+SHADOW = (0.72, 0.66, 0.78)
+OUTLINE = (0.08, 0.05, 0.07)
+OUTLINE_W = 0.07
+FLAT_MATS = {"Head", "Eyes", "Brows", "Inner Mouth", "Teeth"}
+HAND_MAT = "Normal Hands"
+
+# ---------------------------------------------------------------- cena
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.ops.import_scene.fbx(filepath=FBX)
+for o in list(bpy.data.objects):
+    if o.type in {"CAMERA", "LIGHT"}:
+        bpy.data.objects.remove(o)
+arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
+mesh = next(o for o in bpy.data.objects if o.type == "MESH")
+sc = bpy.context.scene
+
+
+def toon_material(mat, image=None, color=None, flat=False):
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    n, L = nt.nodes.new, nt.links.new
+    dif = n("ShaderNodeBsdfDiffuse")
+    s2r = n("ShaderNodeShaderToRGB")
+    ramp = n("ShaderNodeValToRGB")
+    ramp.color_ramp.interpolation = "CONSTANT"
+    ramp.color_ramp.elements[0].color = (1, 1, 1, 1) if flat else (*SHADOW, 1)
+    ramp.color_ramp.elements[1].position = 0.35
+    ramp.color_ramp.elements[1].color = (1, 1, 1, 1)
+    mul = n("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"; mul.inputs["Factor"].default_value = 1
+    emi = n("ShaderNodeEmission")
+    trn = n("ShaderNodeBsdfTransparent")
+    mix = n("ShaderNodeMixShader")
+    out = n("ShaderNodeOutputMaterial")
+    L(dif.outputs["BSDF"], s2r.inputs["Shader"])
+    L(s2r.outputs["Color"], ramp.inputs["Fac"])
+    if image is not None:
+        tex = n("ShaderNodeTexImage"); tex.image = image; tex.interpolation = "Closest"
+        L(tex.outputs["Color"], mul.inputs["A"])
+        L(tex.outputs["Alpha"], mix.inputs["Fac"])
+    else:
+        mul.inputs["A"].default_value = (*color[:3], 1)
+        mix.inputs["Fac"].default_value = color[3] if len(color) > 3 else 1
+    L(ramp.outputs["Color"], mul.inputs["B"])
+    L(mul.outputs["Result"], emi.inputs["Color"])
+    L(trn.outputs["BSDF"], mix.inputs[1])
+    L(emi.outputs["Emission"], mix.inputs[2])
+    L(mix.outputs["Shader"], out.inputs["Surface"])
+    mat.surface_render_method = "DITHERED"
+    return mat
+
+
+images = {}
+for slot in mesh.material_slots:
+    m = slot.material
+    fname = TEX_FOR_MAT.get(m.name)
+    if fname:
+        images.setdefault(fname, bpy.data.images.load(os.path.join(TEXDIR, fname)))
+        toon_material(m, images[fname], flat=m.name in FLAT_MATS)
+for poly in mesh.data.polygons:
+    poly.use_smooth = True
+
+# grupo de vértices "hands" (para a camada FRONT dos flipbooks)
+hand_idx = [i for i, s in enumerate(mesh.material_slots) if s.material.name == HAND_MAT]
+vg = mesh.vertex_groups.new(name="hands")
+hand_verts = {v for p in mesh.data.polygons if p.material_index in hand_idx for v in p.vertices}
+vg.add(list(hand_verts), 1.0, "REPLACE")
+
+outline_mat = bpy.data.materials.new("Outline")
+outline_mat.use_nodes = True
+outline_mat.use_backface_culling = True
+e = outline_mat.node_tree.nodes.new("ShaderNodeEmission"); e.inputs["Color"].default_value = (*OUTLINE, 1)
+outline_mat.node_tree.links.new(e.outputs["Emission"], outline_mat.node_tree.nodes["Material Output"].inputs["Surface"])
+mesh.data.materials.append(outline_mat)
+sol = mesh.modifiers.new("Outline", "SOLIDIFY")
+sol.thickness, sol.offset, sol.use_flip_normals, sol.use_rim = OUTLINE_W, 1, True, False
+sol.material_offset = len(mesh.data.materials) - 1
+
+holdout = bpy.data.materials.new("Holdout")
+holdout.use_nodes = True
+h = holdout.node_tree.nodes.new("ShaderNodeHoldout")
+holdout.node_tree.links.new(h.outputs["Holdout"], holdout.node_tree.nodes["Material Output"].inputs["Surface"])
+
+# ---------------------------------------------------------------- pose
+bpy.context.view_layer.objects.active = arm
+bpy.ops.object.mode_set(mode="POSE")
+pb = arm.pose.bones
+keys = mesh.data.shape_keys.key_blocks
+
+
+def upd():
+    bpy.context.view_layer.update()
+
+
+upd()
+FRONT_Y = -1.0 if (pb["目.L"].head.y < pb["頭"].head.y) else 1.0   # o modelo olha para -Y
+
+
+def reset_pose():
+    for b in pb:
+        b.matrix_basis = Matrix.Identity(4)
+    for k in keys:
+        if k.name != "Basis":
+            k.value = 0.0
+    upd()
+
+
+def rot(name, axis, deg):
+    """Gira o bone em torno da própria cabeça, num eixo do espaço do armature."""
+    b = pb[name]
+    upd()
+    hd = b.head.copy()
+    r = Matrix.Rotation(math.radians(deg), 4, Vector(axis))
+    b.matrix = Matrix.Translation(hd) @ r @ Matrix.Translation(-hd) @ b.matrix
+    upd()
+
+
+def aim(name, direction):
+    b = pb[name]
+    upd()
+    hd, tl = b.head.copy(), b.tail.copy()
+    r = (tl - hd).normalized().rotation_difference(Vector(direction).normalized()).to_matrix().to_4x4()
+    b.matrix = Matrix.Translation(hd) @ r @ Matrix.Translation(-hd) @ b.matrix
+    upd()
+
+
+def arms_behind():
+    for side, sx in ((".L", 1), (".R", -1)):
+        aim("腕" + side, (sx * 0.22, -FRONT_Y * 0.35, -1.0))
+        aim("ひじ" + side, (sx * -0.05, -FRONT_Y * 0.9, -0.8))
+
+
+def smooth(a, b, f):
+    x = min(1.0, max(0.0, (f - a) / float(b - a)))
+    return x * x * (3 - 2 * x)
+
+
+FWD = Vector((1, 0, 0)) * (-FRONT_Y)   # girar em +X (se olha para -Y) inclina para a frente
+
+
+# IK do braço (cotovelo até o ombro), ligado só quando a pose pede
+ik_targets = {}
+for side in (".L", ".R"):
+    tgt = bpy.data.objects.new("IK" + side, None)
+    sc.collection.objects.link(tgt)
+    # IK na ponta do antebraço (手捩, cuja cauda é o pulso); os bones de torção ficam travados
+    c = pb["手捩" + side].constraints.new("IK")
+    c.target, c.chain_count, c.influence = tgt, 4, 0.0
+    for tw in ("腕捩", "手捩"):
+        pb[tw + side].lock_ik_x = pb[tw + side].lock_ik_y = pb[tw + side].lock_ik_z = True
+    pole = bpy.data.objects.new("POLE" + side, None)
+    sc.collection.objects.link(pole)
+    c.pole_target, c.pole_angle = pole, math.radians(float(os.environ.get("POLE", "180")))
+    ik_targets[side] = (tgt, pole, c)
+
+
+def ik(side, world_pos, pole_pos, influence=1.0):
+    tgt, pole, c = ik_targets[side]
+    tgt.location = world_pos
+    pole.location = pole_pos
+    c.influence = influence
+    upd()
+
+
+def ik_off():
+    for tgt, pole, c in ik_targets.values():
+        c.influence = 0.0
+    upd()
+
+
+def aim_to(name, child, target):
+    """Gira o bone (no espaço do armature) até a junta filha apontar para target."""
+    upd()
+    b = pb[name]
+    hd = b.head.copy()
+    cur = pb[child].head - hd
+    want = target - hd
+    r = cur.normalized().rotation_difference(want.normalized()).to_matrix().to_4x4()
+    b.matrix = Matrix.Translation(hd) @ r @ Matrix.Translation(-hd) @ b.matrix
+    upd()
+
+
+def two_bone(side, wrist_w, pole_w):
+    """Braço por FK analítico: ombro (腕) -> cotovelo (ひじ) -> pulso (手首), cotovelo voltado para pole_w.
+    Alvos em coordenadas do mundo."""
+    inv = arm.matrix_world.inverted()
+    W, P = inv @ Vector(wrist_w), inv @ Vector(pole_w)
+    upd()
+    S = pb["腕" + side].head.copy()
+    L1 = (pb["ひじ" + side].head - S).length
+    L2 = (pb["手首" + side].head - pb["ひじ" + side].head).length
+    d = min((W - S).length, (L1 + L2) * 0.999)
+    u = (W - S).normalized()
+    a = (L1 * L1 - L2 * L2 + d * d) / (2 * d)
+    hgt = math.sqrt(max(0.0, L1 * L1 - a * a))
+    pv = (P - S) - u * (P - S).dot(u)
+    E = S + u * a + pv.normalized() * hgt
+    aim_to("腕" + side, "ひじ" + side, E)
+    aim_to("ひじ" + side, "手首" + side, S + u * d)
+
+
+def wpos(bone):
+    return arm.matrix_world @ pb[bone].head
+
+
+# copo de shot (prop do clipe de beber)
+glass = None
+
+
+def make_glass():
+    global glass
+    bpy.ops.object.mode_set(mode="OBJECT")
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.32, depth=0.75)
+    glass = bpy.context.active_object
+    gm = toon_material(bpy.data.materials.new("Glass"), color=(0.95, 0.6, 0.75, 1.0))
+    glass.data.materials.append(gm)
+    glass.data.materials.append(outline_mat)
+    s = glass.modifiers.new("Outline", "SOLIDIFY")
+    s.thickness, s.offset, s.use_flip_normals, s.use_rim, s.material_offset = 0.05, 1, True, False, 1
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="POSE")
+
+
+# ---- poses por clipe (f = quadro, começando em 0)
+def pose_idle(f, n):
+    t = 2 * math.pi * f / n                      # loop perfeito
+    arms_behind()
+    rot("上半身2", FWD, 1.2 * math.sin(t))       # respiração
+    rot("頭", Vector((0, 1, 0)), 2.0 * math.sin(t + 0.8))
+    rot("頭", FWD, 1.0 * math.sin(t + 1.6))
+
+
+def pose_drink(f, n):
+    """Começa segurando o copo de lado (igual ao brinde), leva à boca pelo lado, bebe e volta à mesma pose."""
+    lift = smooth(0, 10, f) - smooth(52, 64, f)
+    tilt = smooth(10, 20, f) - smooth(40, 52, f)         # cabeça para trás enquanto bebe
+    aim("腕.L", (0.22, -FRONT_Y * 0.35, -1.0)); aim("ひじ.L", (-0.05, -FRONT_Y * 0.9, -0.8))
+    rot("上半身2", FWD, -6 * tilt)
+    rot("頭", FWD, -22 * tilt)
+    mouth, hsz = face_ref()
+    hold = mouth + Vector((-3.0 * hsz, FRONT_Y * 2.5 * hsz, -3.0 * hsz))
+    wrist = mouth + Vector((-float(os.environ.get("WX", "1.5")) * hsz, FRONT_Y * 0.7 * hsz, -float(os.environ.get("WZ", "0.35")) * hsz))
+    pole_low = wpos("腕.R") + Vector((-3.0, -FRONT_Y * 1.0, -8.0))
+    pole_out = wpos("腕.R") + Vector((-8.0, FRONT_Y * 0.5, -2.0))
+    two_bone(".R", hold.lerp(wrist, lift), pole_low.lerp(pole_out, lift))
+    to_mouth = (mouth - wpos("手首.R")).normalized()
+    aim("手首.R", Vector((-0.15, FRONT_Y * 0.35, 1.0)).lerp(to_mouth, lift))
+    if glass:
+        fingers = (wpos("人指２.R") + wpos("親指２.R")) / 2
+        lips = mouth + Vector((-0.1 * hsz, FRONT_Y * 0.35 * hsz, -0.05 * hsz))
+        held = fingers + Vector((0, FRONT_Y * 0.15 * hsz, 0.25 * hsz))
+        glass.location = held.lerp(lips, smooth(0.6, 1.0, lift) * 0.85)
+        glass.rotation_euler = (math.radians(35 * tilt * -FRONT_Y), 0, 0)
+
+
+def pose_puke(f, n):
+    lean = 35 + 40 * smooth(10, 15, f)
+    rot("上半身", FWD, lean * 0.45)
+    rot("上半身2", FWD, lean * 0.55)
+    rot("頭", FWD, -25 + 50 * smooth(10, 15, f))   # olhando para a frente, depois cabeça baixa
+    upd()
+    for side, dx in ((".L", 0.9), (".R", -0.9)):
+        tgt = px_to_world(HANDS_PX[0] + dx * 60, HANDS_PX[1], wpos("上半身").y + FRONT_Y * 2)
+        ik(side, tgt, wpos("腕" + side) + Vector((dx * 4, -FRONT_Y * 2, 2)))
+
+
+def pose_sleep(f, n):
+    """Debruçada no balcão, dormindo (reaproveita o fim da pose de vômito)."""
+    pose_puke(20, n)
+    rot("上半身2", FWD, 1.5 * math.sin(2 * math.pi * f / max(n, 1)))
+
+
+def track(tr, f):
+    """Trilha [[quadro, v1, v2, ...], ...] -> valores interpolados com suavização (ease in/out)."""
+    pts = sorted(tr, key=lambda p: p[0])
+    if f <= pts[0][0]:
+        return list(pts[0][1:])
+    for a, b in zip(pts, pts[1:]):
+        if a[0] <= f <= b[0]:
+            t = (f - a[0]) / max(1e-6, b[0] - a[0])
+            t = t * t * (3 - 2 * t)
+            return [x + (y - x) * t for x, y in zip(a[1:], b[1:])]
+    return list(pts[-1][1:])
+
+
+AXES = {"pitch": FWD, "roll": Vector((0, 1, 0)) * FRONT_Y, "yaw": Vector((0, 0, 1))}
+
+
+def face_ref():
+    eye = (wpos("目.L") + wpos("目.R")) / 2
+    hsz = (eye - wpos("頭")).length
+    return eye + Vector((0, FRONT_Y * 0.6 * hsz, -1.0 * hsz)), hsz
+
+
+def pose_keys(f, n):
+    """Pose montada pelas trilhas de clip["keys"]:
+      bones: {bone: {pitch|roll|yaw: [[q, graus], ...]}}   (eixos da tela; pitch + = inclina para a frente)
+      arms:  {".R"|".L": [[q, x, z, peso], ...]}  pulso em unidades de cabeça a partir da boca
+             (x + = para fora do lado daquele braço, z + = para cima); peso 0 = braço atrás das costas
+    O balanço de respiração do idle vem sempre por baixo."""
+    K = clip.get("keys", {})
+    pose_idle(f, n)
+    for bone, axes in K.get("bones", {}).items():
+        for ax, tr in axes.items():
+            rot(bone, AXES[ax], track(tr, f)[0])
+    mouth, hsz = face_ref()
+    for side, tr in K.get("arms", {}).items():
+        v = track(tr, f)
+        x, z, w = v[:3]
+        depth = v[3] if len(v) > 3 else 2.5        # quanto o pulso fica à frente da boca (unidades de cabeça)
+        if w <= 1e-3:
+            continue
+        sg = -1.0 if side == ".R" else 1.0
+        behind = wpos("手首" + side)
+        tgt = mouth + Vector((sg * x * hsz, FRONT_Y * depth * hsz, z * hsz))
+        # cotovelo: para baixo e um pouco para fora; com o braço erguido, para o lado
+        pole = Vector((sg * 8.0, FRONT_Y * 0.5, -2.0)) if z > 0 else Vector((sg * 3.0, -FRONT_Y * 1.0, -8.0))
+        two_bone(side, behind.lerp(tgt, w), wpos("腕" + side) + pole)
+        aim("手首" + side, Vector((sg * 0.15, FRONT_Y * 0.35, 1.0)))     # mão em pé (segura o copo de pé)
+    g = K.get("glass")
+    if glass and g:
+        side = g["hand"]
+        fingers = (wpos("人指２" + side) + wpos("親指２" + side)) / 2
+        pos = fingers + Vector((0, FRONT_Y * 0.15 * hsz, 0.25 * hsz))
+        glass.rotation_euler = (0, 0, 0)
+        if "fly" in g:                       # copo jogado para cima: [[q, dx, dz, giro], ...] a partir da mão
+            dx, dz, spin = track(g["fly"], f)
+            pos = pos + Vector((dx * hsz, 0, dz * hsz))
+            glass.rotation_euler = (0, math.radians(spin), 0)
+        glass.location = pos
+
+
+POSES = {"idle": pose_idle, "drink": pose_drink, "puke_lean": pose_puke, "sleep": pose_sleep, "keys": pose_keys}
+
+# ---------------------------------------------------------------- câmera (pose base = idle, quadro 0)
+reset_pose()
+pose_idle(0, 48)
+bpy.ops.object.mode_set(mode="OBJECT"); upd()
+dg = bpy.context.evaluated_depsgraph_get()
+ev = mesh.evaluated_get(dg)
+top = max((ev.matrix_world @ v.co).z for v in ev.data.vertices)
+eye = ((wpos("目.L") + wpos("目.R")) / 2)
+V = (top - eye.z) * VH / (FR["eye_y"] - FR["top_y"])          # altura do quadro no mundo
+cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
+cam.data.type = "ORTHO"
+cam.data.ortho_scale = V * VW / VH
+sc.collection.objects.link(cam)
+cam.location = (wpos("頭").x - (FR["center_x"] / VW - 0.5) * cam.data.ortho_scale,
+                FRONT_Y * 50,
+                eye.z - (0.5 - FR["eye_y"] / VH) * V)
+cam.rotation_euler = (math.radians(90), 0, 0 if FRONT_Y < 0 else math.radians(180))
+sc.camera = cam
+bpy.context.view_layer.objects.active = arm
+bpy.ops.object.mode_set(mode="POSE")
+
+
+def px_to_world(px, py, depth_y, W=FW, H=FH):
+    s = cam.data.ortho_scale
+    return Vector((cam.location.x + (px / W - 0.5) * s, depth_y, cam.location.z + (0.5 - py / H) * s * H / W))
+
+
+def world_to_px(p, W, H):
+    s = cam.data.ortho_scale
+    return ((p.x - cam.location.x) / s + 0.5) * W, (0.5 - (p.z - cam.location.z) / (s * H / W)) * H
+
+
+sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN"))
+sc.collection.objects.link(sun)
+sun.rotation_euler = (math.radians(50), math.radians(-25), math.radians(-20 if FRONT_Y < 0 else 160))
+
+for engine in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
+    try:
+        sc.render.engine = engine
+        break
+    except TypeError:
+        pass
+sc.eevee.taa_render_samples = 16
+sc.render.film_transparent = True
+sc.render.image_settings.file_format = "PNG"
+sc.render.image_settings.color_mode = "RGBA"
+sc.view_settings.view_transform = "Standard"
+
+# ---------------------------------------------------------------- clipe
+is_flip = clip["type"] == "flipbook"
+W, H = (FW, FH) if is_flip else (VW, VH)
+sc.render.resolution_x, sc.render.resolution_y = W, H
+HANDS_PX = (1180, 950)                 # mãos no balcão (camada FRONT do vômito da Fam)
+pose_fn = POSES[clip["pose"]]
+n = clip["frames"]
+if clip["pose"] == "drink" or clip.get("keys", {}).get("glass"):
+    make_glass()
+
+if clip.get("anchor"):                 # vira a Teto de lado e posiciona o bone âncora no pixel pedido
+    if clip["pose"] in ("puke_lean", "sleep"):
+        arm.rotation_euler = (0, 0, math.radians(-50 * -FRONT_Y))
+        upd()
+    reset_pose(); ik_off()
+    pose_fn(0, n)
+    a = clip["anchor"]
+    p = wpos(a["bone"])
+    tx = px_to_world(a["x"], a["y"], p.y, W, H)
+    arm.location += Vector((tx.x - p.x, 0, tx.z - p.z))
+    upd()
+
+
+base_loc, base_rot = arm.location.copy(), arm.rotation_euler.copy()
+reset_pose(); ik_off(); pose_idle(0, 48)
+pivot = wpos("頭")                      # a escala do corpo é feita em torno da cabeça (o pé fica fora do quadro)
+
+
+def apply_obj(f):
+    """clip["obj"]: [[q, dx_px, dy_px, giro_graus, escala_x, escala_z], ...] (px do vídeo; giro no plano da tela)."""
+    tr = clip.get("obj")
+    if not tr:
+        return
+    dx, dy, roll, sx, sz = track(tr, f)
+    s_ = cam.data.ortho_scale
+    arm.location = base_loc + Vector((dx / VW * s_ + (pivot.x - base_loc.x) * (1 - sx), 0,
+                                      -dy / VW * s_ + (pivot.z - base_loc.z) * (1 - sz)))
+    arm.rotation_euler = (base_rot.x, base_rot.y + math.radians(roll) * -FRONT_Y, base_rot.z)
+    arm.scale = (sx, 1.0, sz)
+    upd()
+
+
+if clip.get("silhouette"):
+    black = toon_material(bpy.data.materials.new("Silhouette"), color=(0.02, 0.01, 0.02, 1.0), flat=True)
+    for sl in mesh.material_slots:
+        if sl.material.name != "Outline":
+            sl.material = black
+
+
+def apply_shapes(f):
+    for name, track in clip.get("shapes", {}).items():
+        if name not in keys:
+            raise SystemExit(f"shape key inexistente: {name!r}")
+        pts = sorted(track)
+        v = pts[0][1]
+        for (f0, v0), (f1, v1) in zip(pts, pts[1:]):
+            if f0 <= f <= f1:
+                v = v0 + (v1 - v0) * (f - f0) / max(1, f1 - f0)
+                break
+            if f > f1:
+                v = v1
+        keys[name].value = v
+
+
+def render_to(path):
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+
+
+def render_front(path):
+    """Só as mãos: o resto vira holdout (recorta as mãos atrás do corpo); contorno só nas mãos."""
+    saved = [s.material for s in mesh.material_slots]
+    for i, s in enumerate(mesh.material_slots):
+        if s.material.name not in (HAND_MAT, "Outline"):
+            s.material = holdout
+    sol.vertex_group, sol.thickness_vertex_group = "hands", 0.0
+    render_to(path)
+    sol.vertex_group = ""
+    for s, m in zip(mesh.material_slots, saved):
+        s.material = m
+
+
+
+# ---------------------------------------------------------------- sonda da boca (MOUTH_JSON=arquivo)
+# Mede, por quadro, a caixa da boca em pixels do vídeo com a shape key あ em 0 / 0,4 / 1,0,
+# e (MOUTH_SPRITES=pasta) renderiza as bocas A1 (あ 0,4) e A2 (あ 1,0) recortadas.
+MOUTH_JSON = os.environ.get("MOUTH_JSON")
+if MOUTH_JSON:
+    basis = keys["Basis"].data
+    a_key = keys["あ"].data
+    mouth_v = [i for i in range(len(basis)) if (a_key[i].co - basis[i].co).length > 1e-4]
+
+    def mouth_box():
+        bpy.ops.object.mode_set(mode="OBJECT"); upd()
+        dg2 = bpy.context.evaluated_depsgraph_get()
+        me = mesh.evaluated_get(dg2).data
+        pts = [world_to_px(mesh.matrix_world @ me.vertices[i].co, W, H) for i in mouth_v]
+        bpy.context.view_layer.objects.active = arm
+        bpy.ops.object.mode_set(mode="POSE")
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        return [min(xs), min(ys), max(xs), max(ys)]
+
+    res = []
+    for f in range(n):
+        reset_pose(); ik_off(); apply_obj(f); pose_fn(f, n); apply_shapes(f)
+        base = keys["あ"].value
+        row = {}
+        for tag, wv in (("closed", 0.0), ("A1", 0.4), ("A2", 1.0)):
+            keys["あ"].value = wv
+            row[tag] = [round(v, 1) for v in mouth_box()]
+        keys["あ"].value = base
+        res.append(row)
+    json.dump({"clip": clip_name, "W": W, "H": H, "frames": res}, open(MOUTH_JSON, "w"), indent=0)
+    print("MOUTH OK", MOUTH_JSON, res[0])
+    sdir = os.environ.get("MOUTH_SPRITES")
+    if sdir:                                  # quadro 0 a 150% (espaço 3840x2160 da tabela): boca fechada, A1, A2
+        sc.render.resolution_percentage = 150
+        reset_pose(); ik_off(); apply_obj(0); pose_fn(0, n); apply_shapes(0)
+        base = keys["あ"].value
+        for tag, wv in (("closed", base), ("A1", max(base, 0.4)), ("A2", max(base, 1.0))):
+            keys["あ"].value = wv
+            render_to(os.path.join(os.path.abspath(sdir), tag + ".png"))
+        print("MOUTH SPRITES OK", sdir)
+    sys.exit(0)
+
+frames = [x - 1 for x in clip["textures"]["frames"]] if is_flip else list(range(n))
+if only is not None:
+    frames = [f for f in frames if f in only] or only
+os.makedirs(outdir, exist_ok=True)
+for f in frames:
+    reset_pose(); ik_off()
+    apply_obj(f)
+    pose_fn(f, n)
+    apply_shapes(f)
+    if is_flip:
+        name = f"{f + 1:04d}.png"
+        render_to(os.path.join(outdir, "BACK", name))
+        if clip["textures"].get("layers", ["BACK", "FRONT"]) != ["BACK"]:
+            render_front(os.path.join(outdir, "FRONT", name))
+    else:
+        render_to(os.path.join(outdir, f"{f:04d}.png"))
+    print("QUADRO", clip_name, f, flush=True)
+
+eyepx = world_to_px((wpos("目.L") + wpos("目.R")) / 2, W, H)
+print("CLIPE OK", clip_name, len(frames), "quadros; olhos no pixel", [round(c) for c in eyepx])
