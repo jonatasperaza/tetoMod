@@ -23,7 +23,7 @@ COMO FUNCIONA
   Feito para a versão 27263398 do jogo. Se o jogo atualizar, rode o instalador de novo.
 
 O QUE AINDA É DA FAM NESTA VERSÃO
-  Cut-ins dos truques, vitória com a mão de monstro, closes de evento e miniaturas dos finais. Pukey Kiss e a arte
+  Cut-ins dos truques, closes de evento e miniaturas dos finais. Pukey Kiss e a arte
   especial 030 ficam com a Fam de propósito. Vozes e textos são os originais.
 
 CRÉDITOS

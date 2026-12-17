@@ -263,6 +263,7 @@ def encode_video(clip):
 def texture_jobs(clips, manifest):
     """Lista (pacote_do_jogo, png_novo). Inclui as 25 bocas transparentes."""
     jobs = []
+    game = {l.strip() for l in open(os.path.join(ROOT, "extracted", "filelist.txt"), encoding="utf-8")}
     for clip in clips:
         if clip["type"] == "still":     # uma textura: o quadro 0 do render
             jobs.append((clip["texture"], os.path.join(BUILD, "frames", clip["name"], "0000.png")))
@@ -276,6 +277,8 @@ def texture_jobs(clips, manifest):
             for layer in t.get("layers", ["BACK", "FRONT"]):
                 name = name_fmt.format(prefix=t["prefix"], layer=layer, n=n)
                 pkg = f"{t['dir']}/{path_fmt.format(prefix=t['prefix'], layer=layer, name=name)}.uasset"
+                if layer == "FRONT" and pkg not in game:      # alguns quadros do jogo não têm camada FRONT
+                    continue
                 jobs.append((pkg, os.path.join(BUILD, "frames", clip["name"], layer, f"{n:04d}.png")))
     mode = manifest.get("mouth_sprites", "transparent")
     for line in open(os.path.join(ROOT, "extracted", "filelist.txt"), encoding="utf-8"):

@@ -498,6 +498,8 @@ def pose_keys(f, n):
         two_bone(side, behind.lerp(tgt, w), wpos("腕" + side) + pole)
         if K.get("glass", {}).get("hand") == side:                     # punho em volta do copo, polegar para cima
             grip(side, HOLD_F(sg), HOLD_N(sg))
+        elif side in K.get("claw", []):                                   # mão aberta em garra, palma para a câmera
+            grip(side, Vector((sg * 0.25, 0, 1)), Vector((0, FRONT_Y, 0)), curl=0.6)
         else:
             aim("手首" + side, Vector((sg * 0.15, FRONT_Y * 0.35, 1.0)))
     g = K.get("glass")

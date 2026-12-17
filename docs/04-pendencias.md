@@ -2,7 +2,7 @@
 
 Levantamento de 2026-12-17, feito a partir da lista de arquivos do jogo (`extracted/filelist.txt`), comparada com `pipeline/manifest.json`.
 
-## Situação (v0.4)
+## Situação (v0.5)
 
 | Grupo | Feito | Total | Observação |
 |---|---|---|---|
@@ -10,8 +10,8 @@ Levantamento de 2026-12-17, feito a partir da lista de arquivos do jogo (`extrac
 | Flipbooks de vômito e brinde (`PUKE_A_01`, `PUKE_A_02`, `CHEERS_A`, `STANDBY_C_02`) | 4 | 4 | |
 | Ilustrações do salão (`STAND1`/`STAND2`) | 2 | 2 | |
 | Boca dos diálogos (24 sprites + `DA_FamMouthTable`) | 25 | 25 | |
-| Flipbooks de resultado (`RESULT_A_TYPEA/B/C_01`) | 0 | 3 | |
-| Flipbook de vitória (`WIN_A_TYPEA`) | 0 | 1 | |
+| Flipbooks de resultado (`RESULT_A_TYPEA/B/C_01`) | 3 | 3 | pose "queixo na mão" |
+| Flipbook de vitória (`WIN_A_TYPEA`) | 1 | 1 | avança com a mão em garra até o close |
 | Cut-ins dos truques (`T_FAM_TRICK`) | 0 | 73 texturas | |
 | Vídeos de evento com a Fam | 0 | 6 | |
 | Interface (abertura, faixa do diálogo, miniaturas dos finais) | 0 | ~14 | |
@@ -19,9 +19,7 @@ Levantamento de 2026-12-17, feito a partir da lista de arquivos do jogo (`extrac
 ## Lista do que falta (por prioridade)
 
 ### Aparece em toda partida
-1. **`RESULT_A_TYPEA_01` e `RESULT_A_TYPEB_01`** (6 quadros cada, BACK e FRONT): a Fam sentada no fim da rodada. Pose nova "sentada". Cerca de 1 h.
-2. **`RESULT_A_TYPEC_01`** (8 quadros): igual aos dois acima. Cerca de 30 min, reaproveitando a pose.
-3. **`WIN_A_TYPEA`** (9 quadros BACK + 4 FRONT): a Fam ri e avança para a câmera com uma mão de monstro, terminando num close. Pose de avanço com a mão aberta. Cerca de 2 h. É terror sem conteúdo sexual, então a regra 3 permite.
+1–3. ~~Resultado e vitória~~: feitos na v0.5.
 4. **`T_FAM_PUKE_A_02_BACK_0009_2K`**: uma versão 2K de um quadro, usada no evento 010. Sai do mesmo render do `PUKE_A_02`. Cerca de 15 min.
 
 ### Aparece nos truques (cut-ins)
