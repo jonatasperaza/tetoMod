@@ -10,7 +10,7 @@ Pukey Kiss, `T_SPECIALART_030`, `T_ENDING_060` e a abertura ficam com a Fam de p
 
 ## Onde está
 - Jogo: `C:\Program Files (x86)\Steam\steamapps\common\PUKEY_GODDESS_SHOT_TRICK` (build Steam atual 27430232). Mod instalado em `...\Content\Paks\~mods\zTeto_P.{utoc,ucas,pak}`.
-- Publicado: GitHub https://github.com/jonatasperaza/tetoMod (release **v0.9**) e Nexus https://www.nexusmods.com/drunkengoddessreflux/mods/98 (upload manual pelo usuário).
+- Publicado: GitHub https://github.com/jonatasperaza/tetoMod (release **v0.10**) e Nexus https://www.nexusmods.com/drunkengoddessreflux/mods/98 (upload manual pelo usuário).
 - Git local: commits até `78de705` + este handoff. A cópia limpa para o GitHub fica em `%TEMP%\claude\s\825645386107\scratchpad\export` (repo com remote `origin`); ela NUNCA leva `docs/renders/comparacao_fam_teto.jpg`.
 
 ## Como construir e instalar

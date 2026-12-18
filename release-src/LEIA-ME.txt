@@ -37,7 +37,7 @@ O QUE AINDA É DA FAM NESTA VERSÃO (de propósito)
 CRÉDITOS
   Kasane Teto © TWINDRILL
   Modelo: "Kasane Teto PSP (With Bones)" por zHairezt (Sketchfab, CC BY 4.0)
-  Ilustrações 2D e alguns vídeos (idles 01-03 e bebida 01): gerados com IA (Google Gemini/Veo) a partir do modelo acima.
+  Ilustrações 2D e a maior parte das animações (49 de 66 clipes): geradas com IA (Google Gemini/Veo) a partir do modelo acima; o resto ainda é render 3D.
   Jogo: PUKEY GODDESS SHOT TRICK © WHO YOU / Alliance Arts. Mod não oficial, sem ligação com os autores.
   retoc (MIT, Truman Kilen e Archengius) — ver tools/retoc-LICENSE.txt
   Mod pessoal, gratuito e não comercial.
