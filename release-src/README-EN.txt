@@ -14,7 +14,7 @@ REMOVE     Double-click desinstalar.bat (deletes only Content\Paks\~mods\zTeto_P
 
 AI DISCLOSURE
   2D illustrations (event panels, bar art, trick cut-ins, thumbnails) were generated with Google
-  Gemini from the 3D model below. Most animations (51 of 66 clips) are AI-generated (Google Gemini/Veo); the rest are rendered from the 3D model in Blender.
+  Gemini from the 3D model below. Most animations (63 of 66 clips) are AI-generated (Google Gemini/Veo); the rest are rendered from the 3D model in Blender.
   Ending 09 has stylized blood (horror game).
 
 STAYS ORIGINAL ON PURPOSE
