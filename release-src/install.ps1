@@ -1,7 +1,7 @@
-# Instalador do mod Teto para PUKEY GODDESS SHOT TRICK (não oficial).
+﻿# Instalador do mod Teto para PUKEY GODDESS SHOT TRICK (não oficial).
 # Monta o trio zTeto_P a partir da SUA cópia do jogo: o pacote não traz nenhum arquivo do jogo.
 # Não altera nenhum arquivo do jogo: só cria a pasta Content\Paks\~mods com 3 arquivos zTeto_P.*
-param([string]$GameDir = "", [string]$OutDir = "")   # OutDir: só para teste (grava fora do jogo)
+param([string]$GameDir = "", [string]$OutDir = "", [switch]$PrintInstalled)   # OutDir: só para teste (grava fora do jogo)
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -43,7 +43,16 @@ if (-not $GameDir -or -not (Test-Path $GameDir)) {
 }
 $paks = Join-Path $GameDir "PUKEY_GODDESS_SHOT_TRICK\Content\Paks"
 $mods = if ($OutDir) { $OutDir } else { Join-Path $paks "~mods" }
+$marker = Join-Path $mods "$name.version.txt"
+if ($PrintInstalled) {
+    if ((Test-Path $marker) -and (Test-Path (Join-Path $mods "$name.utoc"))) { (Get-Content $marker -Raw).Trim() } else { "0" }
+    exit 0
+}
 Write-Host "Jogo: $GameDir"
+if (-not $OutDir -and (Get-Process -Name "PUKEY_GODDESS_SHOT_TRICK*" -ErrorAction SilentlyContinue)) {
+    Write-Host "Feche o jogo antes de instalar (ele trava os arquivos do mod). / Close the game first." -ForegroundColor Red
+    exit 1
+}
 
 $acf = Join-Path (Split-Path (Split-Path $GameDir)) "appmanifest_4150720.acf"
 if (Test-Path $acf) {
@@ -107,6 +116,7 @@ try {
     Invoke-Retoc @("pack-raw", $raw, (Join-Path $out "$name.utoc"))
     New-Item -ItemType Directory -Force $mods | Out-Null
     Copy-Item (Join-Path $out "$name.utoc"), (Join-Path $out "$name.ucas"), (Join-Path $data "$name.pak") $mods -Force
+    Set-Content -Path $marker -Value ([string]$cfg.version) -Encoding ASCII
     Write-Host ""
     Write-Host "Pronto! Abra o jogo. Para remover: desinstalar.bat / Done! Start the game. To remove: desinstalar.bat" -ForegroundColor Green
 } finally {

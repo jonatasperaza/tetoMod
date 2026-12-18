@@ -97,7 +97,7 @@ def main():
         dst = os.path.join(dist, "tools" if f.endswith(".ps1") else "", f)
         if f.endswith((".bat", ".txt", ".ps1", ".md")):
             # .bat e .ps1 precisam de CRLF; .ps1 com BOM para o PowerShell 5.1 ler acentos
-            text = open(src, encoding="utf-8").read().replace("\r\n", "\n").replace("\n", "\r\n")
+            text = open(src, encoding="utf-8-sig").read().replace("\r\n", "\n").replace("\n", "\r\n")
             enc = "utf-8-sig" if f.endswith(".ps1") else ("cp850" if f.endswith(".bat") else "utf-8")
             open(dst, "w", encoding=enc, newline="").write(text)
 
