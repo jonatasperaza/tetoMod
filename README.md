@@ -29,3 +29,7 @@ Fica com a personagem original de propósito: o truque Pukey Kiss, a arte especi
 - [retoc](https://github.com/trumank/retoc) (MIT) e [repak](https://github.com/trumank/repak) (MIT/Apache-2.0); [CUE4Parse](https://github.com/FabianFG/CUE4Parse) (Apache-2.0).
 
 Uso não comercial.
+
+## Licença
+
+Código e documentação: [MIT](LICENSE). Personagem, modelo 3D e jogo ficam fora da MIT e seguem os direitos de seus donos (detalhes no LICENSE).
