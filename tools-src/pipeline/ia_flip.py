@@ -24,9 +24,38 @@ def keyed(p):
     return Image.fromarray(np.dstack([r, g2, b, al * 255]).clip(0, 255).astype(np.uint8), "RGBA")
 
 
+# o jogo recorta cada quadro na área que a Fam ocupava naquele quadro (sprite aparado):
+# encolhe a pose (presa embaixo, no centro) até o topo dela ficar abaixo do topo da Fam do mesmo quadro
+import json
+m = json.load(open(os.path.join(ROOT, "pipeline", "manifest.json"), encoding="utf-8"))
+clip = next(c for c in m["clips"] if c["name"] == name)
+fam_dir = os.path.join(ROOT, "extracted", "files", clip["textures"]["dir"])
+
+
+def fam_top(frame):
+    fs = [f for f in glob.glob(os.path.join(fam_dir, "**", f"*BACK_{frame}*.png"), recursive=True)]
+    if not fs: return 0
+    im = Image.open(fs[0]).convert("RGBA"); a = np.asarray(im)[..., 3]; ys = np.nonzero(a.max(1) > 20)[0]
+    return (ys.min() / im.size[1] + 0.01) * H if len(ys) else 0
+
+
+def fit(im, top):
+    a = np.asarray(im)[..., 3]; ys = np.nonzero(a.max(1) > 20)[0]
+    if not len(ys) or ys.min() >= top: return im
+    # metade encolhendo (presa embaixo), metade afundando para trás do balcão (como a Fam desabando)
+    need = top - ys.min()
+    s = (H - (ys.min() + need / 2)) / (H - ys.min())
+    sm = im.resize((round(W * s), round(H * s)), Image.LANCZOS)
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0)); out.paste(sm, ((W - sm.size[0]) // 2, H - sm.size[1] + round(need / 2)))
+    return out
+
+
 P = [keyed(p) for p in poses]
 for i, f in enumerate(back):
-    P[min(i * len(P) // len(back), len(P) - 1)].save(f)
+    fr = os.path.basename(f)[:-4]
+    top = fam_top(fr)
+    fit(P[min(i * len(P) // len(back), len(P) - 1)], top).save(f)
+    print(f"  quadro {fr}: topo {top:.0f}")
 empty = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 for f in glob.glob(os.path.join(base, "FRONT", "*.png")):
     empty.resize(Image.open(f).size).save(f)
